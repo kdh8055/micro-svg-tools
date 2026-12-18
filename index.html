@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free Laser Cut Box SVG Generator (Finger Joint)</title>
-  <meta name="description" content="Instantly generate custom laser-cut finger joint box SVG blueprints. Adjust width, height, depth, material thickness, and kerf directly in your browser. Free download." />
+  <meta name="description" content="Instantly generate custom laser-cut finger joint box SVG blueprints with optional lid. Adjust width, height, depth, and material thickness directly in your browser. Free download." />
   <style>
     :root { --bg: #0f1115; --card: #181b22; --line: #2a2f3a; --text: #eef1f5; --muted: #9aa3b2; --accent: #38bdf8; }
     * { box-sizing: border-box; }
@@ -17,8 +17,10 @@
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
     .field { margin-bottom: 13px; }
     label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    label.check { justify-content: flex-start; align-items: center; gap: 8px; cursor: pointer; color: var(--text); margin-top: 6px; }
     input[type="number"] { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: #0f1115; color: var(--text); font-size: 14px; }
-    .btn { width: 100%; padding: 11px; border: 0; border-radius: 8px; background: var(--accent); color: #05131c; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; }
+    input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+    .btn { width: 100%; padding: 11px; border: 0; border-radius: 8px; background: var(--accent); color: #05131c; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px; }
     .btn:hover { opacity: 0.92; }
     .preview { background: #ffffff; border-radius: 10px; padding: 12px; overflow: auto; min-height: 360px; display: flex; align-items: center; justify-content: center; }
     svg { max-width: 100%; height: auto; }
@@ -38,8 +40,12 @@
         <div class="field"><label>Height (mm) <span>Z</span></label><input id="h" type="number" value="60" min="20" max="600" /></div>
         <div class="field"><label>Material Thickness (mm)</label><input id="t" type="number" value="3" min="1" max="20" step="0.1" /></div>
         <div class="field"><label>Finger Width (mm)</label><input id="fw" type="number" value="12" min="4" max="50" step="1" /></div>
+        <div class="field">
+          <label class="check"><input id="lid" type="checkbox" checked /> Include Top Lid (6 Panels)</label>
+          <label class="check"><input id="labels" type="checkbox" checked /> Show Panel Labels (Blue Engrave)</label>
+        </div>
         <button class="btn" id="downloadBtn">Download SVG Blueprint</button>
-        <div class="note">Red stroke (#ff0000, 0.1mm) ready for LightBurn, Glowforge, xTool, and Illustrator.</div>
+        <div class="note">Red stroke (#ff0000) = Cut · Blue text (#0055ff) = Label/Engrave. Ready for LightBurn, Glowforge, xTool &amp; Illustrator.</div>
       </div>
 
       <div class="card">
@@ -53,7 +59,8 @@
   </div>
 
   <script>
-    function fingerLine(x1, y1, x2, y2, thickness, fingerW, invert) {
+    function fingerLine(x1, y1, x2, y2, thickness, fingerW, invert, flat) {
+      if (flat) return ` L ${x2.toFixed(2)} ${y2.toFixed(2)}`;
       const dx = x2 - x1, dy = y2 - y1;
       const len = Math.hypot(dx, dy);
       const ux = dx / len, uy = dy / len;
@@ -79,13 +86,18 @@
       return d;
     }
 
-    function makePanelPath(x, y, w, h, t, fw, topInv, rightInv, bottomInv, leftInv) {
+    function makePanelPath(x, y, w, h, t, fw, topInv, rightInv, bottomInv, leftInv, topFlat) {
       let d = `M ${x.toFixed(2)} ${y.toFixed(2)}`;
-      d += fingerLine(x, y, x + w, y, t, fw, topInv);
-      d += fingerLine(x + w, y, x + w, y + h, t, fw, rightInv);
-      d += fingerLine(x + w, y + h, x, y + h, t, fw, bottomInv);
-      d += fingerLine(x, y + h, x, y, t, fw, leftInv);
+      d += fingerLine(x, y, x + w, y, t, fw, topInv, topFlat);
+      d += fingerLine(x + w, y, x + w, y + h, t, fw, rightInv, false);
+      d += fingerLine(x + w, y + h, x, y + h, t, fw, bottomInv, false);
+      d += fingerLine(x, y + h, x, y, t, fw, leftInv, false);
       return d + " Z";
+    }
+
+    function makeLabel(x, y, w, h, text) {
+      const size = Math.max(4, Math.min(10, Math.min(w, h) * 0.16));
+      return `<text x="${(x + w / 2).toFixed(2)}" y="${(y + h / 2 + size * 0.35).toFixed(2)}" font-family="sans-serif" font-size="${size.toFixed(1)}" fill="#0055ff" text-anchor="middle">${text}</text>`;
     }
 
     function buildSVG() {
@@ -94,23 +106,44 @@
       const h = parseFloat(document.getElementById("h").value) || 60;
       const t = parseFloat(document.getElementById("t").value) || 3;
       const fw = parseFloat(document.getElementById("fw").value) || 12;
+      const includeLid = document.getElementById("lid").checked;
+      const showLabels = document.getElementById("labels").checked;
 
       const pad = t + 8;
-      const totalW = w + d + pad * 3;
+      const topFlat = !includeLid;
+
+      // Layout: Row 1 (Bottom, optional Lid), Row 2 (Front, Back), Row 3 (Left, Right)
+      const row1W = includeLid ? (w * 2 + pad * 3) : (w + pad * 2);
+      const row2W = w * 2 + pad * 3;
+      const row3W = d * 2 + pad * 3;
+      const totalW = Math.max(row1W, row2W, row3W);
       const totalH = d + h + h + pad * 4;
 
-      const pBottom = makePanelPath(pad, pad, w, d, t, fw, false, false, false, false);
-      const pFront  = makePanelPath(pad, pad * 2 + d, w, h, t, fw, true, false, true, false);
-      const pSide   = makePanelPath(pad * 2 + w, pad * 2 + d, d, h, t, fw, true, true, true, true);
-      const pBack   = makePanelPath(pad, pad * 3 + d + h, w, h, t, fw, true, false, true, false);
+      const panels = [
+        { name: "BOTTOM", x: pad, y: pad, pw: w, ph: d, ti: false, ri: false, bi: false, li: false, tf: false },
+        { name: "FRONT",  x: pad, y: pad * 2 + d, pw: w, ph: h, ti: true, ri: false, bi: true, li: false, tf: topFlat },
+        { name: "BACK",   x: pad * 2 + w, y: pad * 2 + d, pw: w, ph: h, ti: true, ri: false, bi: true, li: false, tf: topFlat },
+        { name: "LEFT",   x: pad, y: pad * 3 + d + h, pw: d, ph: h, ti: true, ri: true, bi: true, li: true, tf: topFlat },
+        { name: "RIGHT",  x: pad * 2 + d, y: pad * 3 + d + h, pw: d, ph: h, ti: true, ri: true, bi: true, li: true, tf: topFlat }
+      ];
+
+      if (includeLid) {
+        panels.push({ name: "LID", x: pad * 2 + w, y: pad, pw: w, ph: d, ti: false, ri: false, bi: false, li: false, tf: false });
+      }
+
+      const pathsSvg = panels.map(p =>
+        `<path d="${makePanelPath(p.x, p.y, p.pw, p.ph, t, fw, p.ti, p.ri, p.bi, p.li, p.tf)}" />`
+      ).join("\n          ");
+
+      const labelsSvg = showLabels
+        ? `<g fill="#0055ff" stroke="none">\n          ${panels.map(p => makeLabel(p.x, p.y, p.pw, p.ph, p.name)).join("\n          ")}\n        </g>`
+        : "";
 
       return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}mm" height="${totalH}mm" viewBox="0 0 ${totalW} ${totalH}">
         <g fill="none" stroke="#ff0000" stroke-width="0.25">
-          <path d="${pBottom}" />
-          <path d="${pFront}" />
-          <path d="${pSide}" />
-          <path d="${pBack}" />
+          ${pathsSvg}
         </g>
+        ${labelsSvg}
       </svg>`;
     }
 
@@ -119,6 +152,7 @@
     }
 
     document.querySelectorAll("input").forEach(el => el.addEventListener("input", render));
+    document.querySelectorAll("input[type='checkbox']").forEach(el => el.addEventListener("change", render));
     document.getElementById("downloadBtn").addEventListener("click", () => {
       const svg = buildSVG();
       const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
