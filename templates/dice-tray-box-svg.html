@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabletop Dice Tray Box SVG Generator | Free Download</title>
+  <meta name="description" content="Instantly generate custom laser-cut finger joint box SVG blueprints with optional lid. Adjust width, height, depth, and material thickness directly in your browser. Free download." />
+  <style>
+    :root { --bg: #0f1115; --card: #181b22; --line: #2a2f3a; --text: #eef1f5; --muted: #9aa3b2; --accent: #38bdf8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 18px 60px; }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    p.sub { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 320px 1fr; gap: 18px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+    .field { margin-bottom: 13px; }
+    label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    label.check { justify-content: flex-start; align-items: center; gap: 8px; cursor: pointer; color: var(--text); margin-top: 6px; }
+    input[type="number"] { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: #0f1115; color: var(--text); font-size: 14px; }
+    input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+    .btn { width: 100%; padding: 11px; border: 0; border-radius: 8px; background: var(--accent); color: #05131c; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px; }
+    .btn:hover { opacity: 0.92; }
+    .preview { background: #ffffff; border-radius: 10px; padding: 12px; overflow: auto; min-height: 360px; display: flex; align-items: center; justify-content: center; }
+    svg { max-width: 100%; height: auto; }
+    .note { margin-top: 12px; font-size: 12px; color: var(--muted); }
+    .monetize-box { margin-top: 18px; padding: 14px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Tabletop Dice Tray Box SVG Generator</h1>
+    <p class="sub">Generate exact finger-joint box blueprints for plywood, acrylic, or MDF in seconds. 100% browser-based — no uploads required.</p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="field"><label>Width (mm) <span>X</span></label><input id="w" type="number" value="160" min="20" max="600" /></div>
+        <div class="field"><label>Depth (mm) <span>Y</span></label><input id="d" type="number" value="160" min="20" max="600" /></div>
+        <div class="field"><label>Height (mm) <span>Z</span></label><input id="h" type="number" value="35" min="20" max="600" /></div>
+        <div class="field"><label>Material Thickness (mm)</label><input id="t" type="number" value="3.0" min="1" max="20" step="0.1" /></div>
+        <div class="field"><label>Finger Width (mm)</label><input id="fw" type="number" value="12" min="4" max="50" step="1" /></div>
+        <div class="field">
+          <label class="check"><input id="lid" type="checkbox" checked /> Include Top Lid (6 Panels)</label>
+          <label class="check"><input id="labels" type="checkbox" checked /> Show Panel Labels (Blue Engrave)</label>
+        </div>
+        <button class="btn" id="downloadBtn">Download SVG Blueprint</button>
+        <div class="note">Red stroke (#ff0000) = Cut · Blue text (#0055ff) = Label/Engrave. Ready for LightBurn, Glowforge, xTool &amp; Illustrator.</div>
+      </div>
+
+      <div class="card">
+        <div class="preview" id="preview"></div>
+        <div style="margin-top:26px;font-size:13px;color:#9aa3b2;"><strong>More Presets:</strong> <a href="/templates/3mm-acrylic-box.html" style="color:#38bdf8;text-decoration:none;">3mm Acrylic Box</a> · <a href="/templates/5mm-plywood-box.html" style="color:#38bdf8;text-decoration:none;">5mm Plywood Storage Box</a> · <a href="/templates/3mm-mdf-gift-box.html" style="color:#38bdf8;text-decoration:none;">3mm MDF Gift Box</a> · <a href="/templates/card-deck-box-svg.html" style="color:#38bdf8;text-decoration:none;">Trading Card Deck Box</a> · <a href="/templates/dice-tray-box-svg.html" style="color:#38bdf8;text-decoration:none;">Tabletop Dice Tray Box</a> · <a href="/templates/watch-organizer-box.html" style="color:#38bdf8;text-decoration:none;">Watch & Jewelry Organizer</a> · <a href="/templates/100x100x100-cube-box.html" style="color:#38bdf8;text-decoration:none;">100x100x100mm Cube Box</a> · <a href="/templates/150x100x60-electronics-case.html" style="color:#38bdf8;text-decoration:none;">Electronics Enclosure Box SVG (150x100x60mm)</a></div>
+        <!-- Future AdSense / Gumroad slot -->
+        <div class="monetize-box">
+          AdSense / Premium DXF &amp; Commercial Pack Slot (Connect later in 1 minute)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function fingerLine(x1, y1, x2, y2, thickness, fingerW, invert, flat) {
+      if (flat) return ` L ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      const ux = dx / len, uy = dy / len;
+      const nx = -uy, ny = ux;
+      let count = Math.max(3, Math.floor(len / fingerW));
+      if (count % 2 === 0) count++;
+      const step = len / count;
+      let d = "";
+      for (let i = 0; i < count; i++) {
+        const out = (i % 2 === 1) ? (invert ? -thickness : thickness) : 0;
+        const sx = x1 + ux * (i * step);
+        const sy = y1 + uy * (i * step);
+        const ex = x1 + ux * ((i + 1) * step);
+        const ey = y1 + uy * ((i + 1) * step);
+        if (out !== 0) {
+          d += ` L ${(sx + nx * out).toFixed(2)} ${(sy + ny * out).toFixed(2)}`;
+          d += ` L ${(ex + nx * out).toFixed(2)} ${(ey + ny * out).toFixed(2)}`;
+          d += ` L ${ex.toFixed(2)} ${ey.toFixed(2)}`;
+        } else {
+          d += ` L ${ex.toFixed(2)} ${ey.toFixed(2)}`;
+        }
+      }
+      return d;
+    }
+
+    function makePanelPath(x, y, w, h, t, fw, topInv, rightInv, bottomInv, leftInv, topFlat) {
+      let d = `M ${x.toFixed(2)} ${y.toFixed(2)}`;
+      d += fingerLine(x, y, x + w, y, t, fw, topInv, topFlat);
+      d += fingerLine(x + w, y, x + w, y + h, t, fw, rightInv, false);
+      d += fingerLine(x + w, y + h, x, y + h, t, fw, bottomInv, false);
+      d += fingerLine(x, y + h, x, y, t, fw, leftInv, false);
+      return d + " Z";
+    }
+
+    function makeLabel(x, y, w, h, text) {
+      const size = Math.max(4, Math.min(10, Math.min(w, h) * 0.16));
+      return `<text x="${(x + w / 2).toFixed(2)}" y="${(y + h / 2 + size * 0.35).toFixed(2)}" font-family="sans-serif" font-size="${size.toFixed(1)}" fill="#0055ff" text-anchor="middle">${text}</text>`;
+    }
+
+    function buildSVG() {
+      const w = parseFloat(document.getElementById("w").value) || 120;
+      const d = parseFloat(document.getElementById("d").value) || 80;
+      const h = parseFloat(document.getElementById("h").value) || 60;
+      const t = parseFloat(document.getElementById("t").value) || 3;
+      const fw = parseFloat(document.getElementById("fw").value) || 12;
+      const includeLid = document.getElementById("lid").checked;
+      const showLabels = document.getElementById("labels").checked;
+
+      const pad = t + 8;
+      const topFlat = !includeLid;
+
+      // Layout: Row 1 (Bottom, optional Lid), Row 2 (Front, Back), Row 3 (Left, Right)
+      const row1W = includeLid ? (w * 2 + pad * 3) : (w + pad * 2);
+      const row2W = w * 2 + pad * 3;
+      const row3W = d * 2 + pad * 3;
+      const totalW = Math.max(row1W, row2W, row3W);
+      const totalH = d + h + h + pad * 4;
+
+      const panels = [
+        { name: "BOTTOM", x: pad, y: pad, pw: w, ph: d, ti: false, ri: false, bi: false, li: false, tf: false },
+        { name: "FRONT",  x: pad, y: pad * 2 + d, pw: w, ph: h, ti: true, ri: false, bi: true, li: false, tf: topFlat },
+        { name: "BACK",   x: pad * 2 + w, y: pad * 2 + d, pw: w, ph: h, ti: true, ri: false, bi: true, li: false, tf: topFlat },
+        { name: "LEFT",   x: pad, y: pad * 3 + d + h, pw: d, ph: h, ti: true, ri: true, bi: true, li: true, tf: topFlat },
+        { name: "RIGHT",  x: pad * 2 + d, y: pad * 3 + d + h, pw: d, ph: h, ti: true, ri: true, bi: true, li: true, tf: topFlat }
+      ];
+
+      if (includeLid) {
+        panels.push({ name: "LID", x: pad * 2 + w, y: pad, pw: w, ph: d, ti: false, ri: false, bi: false, li: false, tf: false });
+      }
+
+      const pathsSvg = panels.map(p =>
+        `<path d="${makePanelPath(p.x, p.y, p.pw, p.ph, t, fw, p.ti, p.ri, p.bi, p.li, p.tf)}" />`
+      ).join("\n          ");
+
+      const labelsSvg = showLabels
+        ? `<g fill="#0055ff" stroke="none">\n          ${panels.map(p => makeLabel(p.x, p.y, p.pw, p.ph, p.name)).join("\n          ")}\n        </g>`
+        : "";
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}mm" height="${totalH}mm" viewBox="0 0 ${totalW} ${totalH}">
+        <g fill="none" stroke="#ff0000" stroke-width="0.25">
+          ${pathsSvg}
+        </g>
+        ${labelsSvg}
+      </svg>`;
+    }
+
+    function render() {
+      document.getElementById("preview").innerHTML = buildSVG();
+    }
+
+    document.querySelectorAll("input").forEach(el => el.addEventListener("input", render));
+    document.querySelectorAll("input[type='checkbox']").forEach(el => el.addEventListener("change", render));
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const svg = buildSVG();
+      const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `laser-box-${document.getElementById("w").value}x${document.getElementById("d").value}x${document.getElementById("h").value}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    render();
+  </script>
+</body>
+</html>
