@@ -4,29 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="hgCeyUtpAJscBs4iMAGOwGsks7_qC5PuYllgiBPliyA" />
-  <title>120x80x60mm Standard Box SVG | Free Download</title>
-  <meta name="description" content="Versatile 120x80x60mm rectangular box template. Download exact SVG blueprints directly in your browser." />
+  <title>Free Laser Cut Box SVG Generator (mm &amp; inch)</title>
+  <meta name="description" content="Generate exact finger-joint box SVG blueprints in millimeters (mm) or inches (in) for plywood, acrylic, or MDF. 100% browser-based — no uploads required." />
   <style>
-    :root { --bg: #0f1115; --card: #181b22; --line: #2a2f3a; --text: #eef1f5; --muted: #9aa3b2; --accent: #38bdf8; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 18px 60px; }
-    h1 { margin: 0 0 6px; font-size: 26px; }
-    p.sub { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
-    .grid { display: grid; grid-template-columns: 320px 1fr; gap: 18px; }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
-    .field { margin-bottom: 13px; }
-    label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
-    label.check { justify-content: flex-start; align-items: center; gap: 8px; cursor: pointer; color: var(--text); margin-top: 6px; }
-    input[type="number"] { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: #0f1115; color: var(--text); font-size: 14px; }
-    input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
-    .btn { width: 100%; padding: 11px; border: 0; border-radius: 8px; background: var(--accent); color: #05131c; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px; }
-    .btn:hover { opacity: 0.92; }
-    .preview { background: #ffffff; border-radius: 10px; padding: 12px; overflow: auto; min-height: 360px; display: flex; align-items: center; justify-content: center; }
-    svg { max-width: 100%; height: auto; }
-    .note { margin-top: 12px; font-size: 12px; color: var(--muted); }
-    .monetize-box { margin-top: 18px; padding: 14px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; font-size: 13px; color: var(--muted); }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f1115; color: #eef1f5; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 32px 20px 60px; }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    .sub { color: #9aa3b2; font-size: 14px; margin: 0 0 24px; }
+    .grid { display: grid; grid-template-columns: 310px 1fr; gap: 20px; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: #181b22; border: 1px solid #2a2f3a; border-radius: 12px; padding: 20px; }
+    .unit-toggle { display: flex; background: #0f1115; border: 1px solid #2a2f3a; border-radius: 8px; padding: 3px; margin-bottom: 14px; }
+    .unit-toggle button { flex: 1; padding: 7px 0; border: 0; border-radius: 6px; background: transparent; color: #9aa3b2; font-weight: 700; font-size: 13px; cursor: pointer; margin: 0; }
+    .unit-toggle button.active { background: #38bdf8; color: #05131c; }
+    label { display: flex; justify-content: space-between; font-size: 12px; color: #9aa3b2; margin: 12px 0 4px; }
+    input[type="number"] { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #2a2f3a; background: #0f1115; color: #eef1f5; font-size: 14px; }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: #cbd5e1; cursor: pointer; }
+    .dl-btn { width: 100%; margin-top: 16px; padding: 12px; border: 0; border-radius: 8px; background: #38bdf8; color: #05131c; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .dl-btn:hover { opacity: 0.9; }
+    .note { font-size: 12px; color: #7e8797; margin-top: 12px; line-height: 1.5; }
+    .preview { background: #fff; border-radius: 10px; padding: 16px; min-height: 360px; display: flex; align-items: center; justify-content: center; overflow: auto; }
+    .preview svg { max-width: 100%; height: auto; }
+    .monetize-box { margin-top: 26px; border: 1px solid #2a2f3a; border-radius: 12px; text-align: center; }
   </style>
 </head>
 <body>
@@ -36,50 +36,107 @@
 
     <div class="grid">
       <div class="card">
-        <div class="field"><label>Width (mm) <span>X</span></label><input id="w" type="number" value="120" min="20" max="600" /></div>
-        <div class="field"><label>Depth (mm) <span>Y</span></label><input id="d" type="number" value="80" min="20" max="600" /></div>
-        <div class="field"><label>Height (mm) <span>Z</span></label><input id="h" type="number" value="60" min="20" max="600" /></div>
-        <div class="field"><label>Material Thickness (mm)</label><input id="t" type="number" value="3.0" min="1" max="20" step="0.1" /></div>
-        <div class="field"><label>Finger Width (mm)</label><input id="fw" type="number" value="12" min="4" max="50" step="1" /></div>
-        <div class="field">
-          <label class="check"><input id="lid" type="checkbox" checked /> Include Top Lid (6 Panels)</label>
-          <label class="check"><input id="labels" type="checkbox" checked /> Show Panel Labels (Blue Engrave)</label>
+        <div class="unit-toggle" role="group" aria-label="Measurement Unit">
+          <button type="button" id="btnMm" class="active">mm</button>
+          <button type="button" id="btnIn">in (inch)</button>
         </div>
-        <button class="btn" id="downloadBtn">Download SVG Blueprint</button>
+
+        <label for="w"><span id="lblW">Width (mm)</span><span>X</span></label>
+        <input id="w" type="number" step="any" value="120" min="1" />
+
+        <label for="d"><span id="lblD">Depth (mm)</span><span>Y</span></label>
+        <input id="d" type="number" step="any" value="80" min="1" />
+
+        <label for="h"><span id="lblH">Height (mm)</span><span>Z</span></label>
+        <input id="h" type="number" step="any" value="60" min="1" />
+
+        <label for="t"><span id="lblT">Material Thickness (mm)</span></label>
+        <input id="t" type="number" step="any" value="3" min="0.1" />
+
+        <label for="fw"><span id="lblFw">Finger Width (mm)</span></label>
+        <input id="fw" type="number" step="any" value="12" min="0.2" />
+
+        <label class="check-row"><input id="hasLid" type="checkbox" checked /> Include Top Lid (6 Panels)</label>
+        <label class="check-row"><input id="showLabels" type="checkbox" checked /> Show Panel Labels (Blue Engrave)</label>
+
+        <button class="dl-btn" id="dl">Download SVG Blueprint</button>
         <div class="note">Red stroke (#ff0000) = Cut · Blue text (#0055ff) = Label/Engrave. Ready for LightBurn, Glowforge, xTool &amp; Illustrator.</div>
       </div>
 
       <div class="card">
         <div class="preview" id="preview"></div>
-        
-        <div style="margin-top:26px;font-size:12px;line-height:1.8;color:#9aa3b2;"><strong>More Free Box Presets:</strong> <a href="/templates/2mm-plywood-box.html" style="color:#38bdf8;text-decoration:none;">2mm Plywood Box</a> · <a href="/templates/3mm-acrylic-box.html" style="color:#38bdf8;text-decoration:none;">3mm Acrylic Box</a> · <a href="/templates/3mm-plywood-box.html" style="color:#38bdf8;text-decoration:none;">3mm Plywood Box</a> · <a href="/templates/3mm-mdf-gift-box.html" style="color:#38bdf8;text-decoration:none;">3mm MDF Gift Box</a> · <a href="/templates/4mm-plywood-box.html" style="color:#38bdf8;text-decoration:none;">4mm Plywood Storage Box</a> · <a href="/templates/5mm-acrylic-display-box.html" style="color:#38bdf8;text-decoration:none;">5mm Acrylic Display Box</a> · <a href="/templates/5mm-plywood-box.html" style="color:#38bdf8;text-decoration:none;">5mm Plywood Storage Box</a> · <a href="/templates/6mm-mdf-heavy-box.html" style="color:#38bdf8;text-decoration:none;">6mm MDF Heavy Duty Box</a> · <a href="/templates/3-17mm-baltic-birch-box.html" style="color:#38bdf8;text-decoration:none;">1/8 inch (3.17mm) Baltic Birch Box</a> · <a href="/templates/6-35mm-quarter-inch-box.html" style="color:#38bdf8;text-decoration:none;">1/4 inch (6.35mm) Plywood Box</a> · <a href="/templates/50x50x50-mini-cube.html" style="color:#38bdf8;text-decoration:none;">50x50x50mm Mini Cube Box</a> · <a href="/templates/80x80x80-cube-box.html" style="color:#38bdf8;text-decoration:none;">80x80x80mm Cube Box</a> · <a href="/templates/100x100x50-flat-box.html" style="color:#38bdf8;text-decoration:none;">100x100x50mm Flat Square Box</a> · <a href="/templates/100x100x100-cube-box.html" style="color:#38bdf8;text-decoration:none;">100x100x100mm Cube Box</a> · <a href="/templates/120x80x60-standard-box.html" style="color:#38bdf8;text-decoration:none;">120x80x60mm Standard Box</a> · <a href="/templates/150x100x60-electronics-case.html" style="color:#38bdf8;text-decoration:none;">Electronics Enclosure Box (150x100x60mm)</a> · <a href="/templates/150x150x100-medium-box.html" style="color:#38bdf8;text-decoration:none;">150x150x100mm Medium Box</a> · <a href="/templates/200x100x80-long-box.html" style="color:#38bdf8;text-decoration:none;">200x100x80mm Long Organizer Box</a> · <a href="/templates/200x200x100-large-box.html" style="color:#38bdf8;text-decoration:none;">200x200x100mm Large Square Box</a> · <a href="/templates/250x150x80-tray-box.html" style="color:#38bdf8;text-decoration:none;">250x150x80mm Deep Tray Box</a> · <a href="/templates/card-deck-box-svg.html" style="color:#38bdf8;text-decoration:none;">Trading Card Deck Box</a> · <a href="/templates/mtg-commander-deck-box.html" style="color:#38bdf8;text-decoration:none;">Commander Deck Box (100 Cards)</a> · <a href="/templates/dice-tray-box-svg.html" style="color:#38bdf8;text-decoration:none;">Tabletop Dice Tray Box</a> · <a href="/templates/board-game-token-box.html" style="color:#38bdf8;text-decoration:none;">Board Game Token Organizer Box</a> · <a href="/templates/paint-bottle-box-svg.html" style="color:#38bdf8;text-decoration:none;">Miniature Paint Storage Box</a> · <a href="/templates/watch-organizer-box.html" style="color:#38bdf8;text-decoration:none;">Watch & Jewelry Organizer</a> · <a href="/templates/scale-model-display-case.html" style="color:#38bdf8;text-decoration:none;">Scale Model Display Case Box</a> · <a href="/templates/business-card-holder-box.html" style="color:#38bdf8;text-decoration:none;">Business Card Holder Box</a> · <a href="/templates/pen-pencil-holder-box.html" style="color:#38bdf8;text-decoration:none;">Pen & Pencil Holder Box</a> · <a href="/templates/sticky-note-holder-box.html" style="color:#38bdf8;text-decoration:none;">Sticky Note Holder Box (3x3 inch)</a> · <a href="/templates/usb-sd-card-organizer.html" style="color:#38bdf8;text-decoration:none;">USB & SD Card Storage Box</a> · <a href="/templates/jewelry-keepsake-box.html" style="color:#38bdf8;text-decoration:none;">Jewelry Keepsake Box</a> · <a href="/templates/wedding-card-box-svg.html" style="color:#38bdf8;text-decoration:none;">Wedding Card Gift Box</a> · <a href="/templates/recipe-card-box-svg.html" style="color:#38bdf8;text-decoration:none;">Recipe Card Box (4x6 inch)</a> · <a href="/templates/tea-bag-organizer-box.html" style="color:#38bdf8;text-decoration:none;">Tea Bag Organizer Box</a> · <a href="/templates/raspberry-pi-case-svg.html" style="color:#38bdf8;text-decoration:none;">Raspberry Pi Enclosure Box</a> · <a href="/templates/arduino-uno-case-svg.html" style="color:#38bdf8;text-decoration:none;">Arduino Uno Project Box</a> · <a href="/templates/battery-storage-box.html" style="color:#38bdf8;text-decoration:none;">AA/AAA Battery Storage Box</a> · <a href="/templates/screw-parts-bin-svg.html" style="color:#38bdf8;text-decoration:none;">Screw & Hardware Parts Bin</a> · <a href="/templates/seed-packet-storage-box.html" style="color:#38bdf8;text-decoration:none;">Seed Packet Organizer Box</a> · <a href="/templates/coffee-dripper-stand-box.html" style="color:#38bdf8;text-decoration:none;">Coffee Gear Storage Box</a> · <a href="/templates/camping-utensil-box-svg.html" style="color:#38bdf8;text-decoration:none;">Camping Utensil Storage Box</a></div>
+      </div>
+    </div>
+
+    <div style="margin-top:26px;font-size:12px;line-height:1.8;color:#9aa3b2;"><strong>More Free Box Presets:</strong> <a href="/templates/2mm-plywood-box.html" style="color:#38bdf8;text-decoration:none;">2mm Plywood Box</a> · <a href="/templates/3mm-acrylic-box.html" style="color:#38bdf8;text-decoration:none;">3mm Acrylic Box</a> · <a href="/templates/3mm-plywood-box.html" style="color:#38bdf8;text-decoration:none;">3mm Plywood Box</a> · <a href="/templates/3mm-mdf-gift-box.html" style="color:#38bdf8;text-decoration:none;">3mm MDF Gift Box</a> · <a href="/templates/4mm-plywood-box.html" style="color:#38bdf8;text-decoration:none;">4mm Plywood Storage Box</a> · <a href="/templates/5mm-acrylic-display-box.html" style="color:#38bdf8;text-decoration:none;">5mm Acrylic Display Box</a> · <a href="/templates/5mm-plywood-box.html" style="color:#38bdf8;text-decoration:none;">5mm Plywood Storage Box</a> · <a href="/templates/6mm-mdf-heavy-box.html" style="color:#38bdf8;text-decoration:none;">6mm MDF Heavy Duty Box</a> · <a href="/templates/3-17mm-baltic-birch-box.html" style="color:#38bdf8;text-decoration:none;">1/8 inch (3.17mm) Baltic Birch Box</a> · <a href="/templates/6-35mm-quarter-inch-box.html" style="color:#38bdf8;text-decoration:none;">1/4 inch (6.35mm) Plywood Box</a> · <a href="/templates/50x50x50-mini-cube.html" style="color:#38bdf8;text-decoration:none;">50x50x50mm Mini Cube Box</a> · <a href="/templates/80x80x80-cube-box.html" style="color:#38bdf8;text-decoration:none;">80x80x80mm Cube Box</a> · <a href="/templates/100x100x50-flat-box.html" style="color:#38bdf8;text-decoration:none;">100x100x50mm Flat Square Box</a> · <a href="/templates/100x100x100-cube-box.html" style="color:#38bdf8;text-decoration:none;">100x100x100mm Cube Box</a> · <a href="/templates/120x80x60-standard-box.html" style="color:#38bdf8;text-decoration:none;">120x80x60mm Standard Box</a> · <a href="/templates/150x100x60-electronics-case.html" style="color:#38bdf8;text-decoration:none;">Electronics Enclosure Box (150x100x60mm)</a> · <a href="/templates/150x150x100-medium-box.html" style="color:#38bdf8;text-decoration:none;">150x150x100mm Medium Box</a> · <a href="/templates/200x100x80-long-box.html" style="color:#38bdf8;text-decoration:none;">200x100x80mm Long Organizer Box</a> · <a href="/templates/200x200x100-large-box.html" style="color:#38bdf8;text-decoration:none;">200x200x100mm Large Square Box</a> · <a href="/templates/250x150x80-tray-box.html" style="color:#38bdf8;text-decoration:none;">250x150x80mm Deep Tray Box</a> · <a href="/templates/card-deck-box-svg.html" style="color:#38bdf8;text-decoration:none;">Trading Card Deck Box</a> · <a href="/templates/mtg-commander-deck-box.html" style="color:#38bdf8;text-decoration:none;">Commander Deck Box (100 Cards)</a> · <a href="/templates/dice-tray-box-svg.html" style="color:#38bdf8;text-decoration:none;">Tabletop Dice Tray Box</a> · <a href="/templates/board-game-token-box.html" style="color:#38bdf8;text-decoration:none;">Board Game Token Organizer Box</a> · <a href="/templates/paint-bottle-box-svg.html" style="color:#38bdf8;text-decoration:none;">Miniature Paint Storage Box</a> · <a href="/templates/watch-organizer-box.html" style="color:#38bdf8;text-decoration:none;">Watch & Jewelry Organizer</a> · <a href="/templates/scale-model-display-case.html" style="color:#38bdf8;text-decoration:none;">Scale Model Display Case Box</a> · <a href="/templates/business-card-holder-box.html" style="color:#38bdf8;text-decoration:none;">Business Card Holder Box</a> · <a href="/templates/pen-pencil-holder-box.html" style="color:#38bdf8;text-decoration:none;">Pen & Pencil Holder Box</a> · <a href="/templates/sticky-note-holder-box.html" style="color:#38bdf8;text-decoration:none;">Sticky Note Holder Box (3x3 inch)</a> · <a href="/templates/usb-sd-card-organizer.html" style="color:#38bdf8;text-decoration:none;">USB & SD Card Storage Box</a> · <a href="/templates/jewelry-keepsake-box.html" style="color:#38bdf8;text-decoration:none;">Jewelry Keepsake Box</a> · <a href="/templates/wedding-card-box-svg.html" style="color:#38bdf8;text-decoration:none;">Wedding Card Gift Box</a> · <a href="/templates/recipe-card-box-svg.html" style="color:#38bdf8;text-decoration:none;">Recipe Card Box (4x6 inch)</a> · <a href="/templates/tea-bag-organizer-box.html" style="color:#38bdf8;text-decoration:none;">Tea Bag Organizer Box</a> · <a href="/templates/raspberry-pi-case-svg.html" style="color:#38bdf8;text-decoration:none;">Raspberry Pi Enclosure Box</a> · <a href="/templates/arduino-uno-case-svg.html" style="color:#38bdf8;text-decoration:none;">Arduino Uno Project Box</a> · <a href="/templates/battery-storage-box.html" style="color:#38bdf8;text-decoration:none;">AA/AAA Battery Storage Box</a> · <a href="/templates/screw-parts-bin-svg.html" style="color:#38bdf8;text-decoration:none;">Screw & Hardware Parts Bin</a> · <a href="/templates/seed-packet-storage-box.html" style="color:#38bdf8;text-decoration:none;">Seed Packet Organizer Box</a> · <a href="/templates/coffee-dripper-stand-box.html" style="color:#38bdf8;text-decoration:none;">Coffee Gear Storage Box</a> · <a href="/templates/camping-utensil-box-svg.html" style="color:#38bdf8;text-decoration:none;">Camping Utensil Storage Box</a></div>
         <!-- Future AdSense / Gumroad slot -->
-        <div class="monetize-box" style="border-style:solid; background:#12161f; padding:18px;">
-          <div style="font-size:15px; font-weight:700; color:#eef1f5; margin-bottom:6px;">
-            Need a Ready-to-Cut Bundle? Or Support This Free Tool
-          </div>
-          <div style="font-size:13px; color:#9aa3b2; margin-bottom:14px;">
-            Get 20+ pre-sized laser box blueprints in one instant ZIP download, or tip to keep this generator free.
-          </div>
-          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-            <a href="https://kdhorizon20.gumroad.com/l/pclfcu" target="_blank" rel="noopener"
-               style="display:inline-block; padding:10px 18px; border-radius:8px; background:#ff90e8; color:#111; font-weight:700; font-size:14px; text-decoration:none;">
-              Get 20+ SVG Bundle ($2) &rarr;
-            </a>
-            <a href="https://paypal.me/kdh8055" target="_blank" rel="noopener"
-               style="display:inline-block; padding:10px 18px; border-radius:8px; background:#0070ba; color:#fff; font-weight:700; font-size:14px; text-decoration:none;">
-              Tip via PayPal &rarr;
-            </a>
-          </div>
-        </div>
-        
+    <div class="monetize-box" style="border-style:solid; background:#12161f; padding:18px;">
+      <div style="font-size:15px; font-weight:700; color:#eef1f5; margin-bottom:6px;">
+        Need a Ready-to-Cut Bundle? Or Support This Free Tool
+      </div>
+      <div style="font-size:13px; color:#9aa3b2; margin-bottom:14px;">
+        Get 20+ pre-sized laser box blueprints in one instant ZIP download, or tip to keep this generator free.
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <a href="https://kdhorizon20.gumroad.com/l/pclfcu" target="_blank" rel="noopener"
+           style="display:inline-block; padding:10px 18px; border-radius:8px; background:#ff90e8; color:#111; font-weight:700; font-size:14px; text-decoration:none;">
+          Get 20+ SVG Bundle ($2) &rarr;
+        </a>
+        <a href="https://paypal.me/kdh8055" target="_blank" rel="noopener"
+           style="display:inline-block; padding:10px 18px; border-radius:8px; background:#0070ba; color:#fff; font-weight:700; font-size:14px; text-decoration:none;">
+          Tip via PayPal &rarr;
+        </a>
       </div>
     </div>
   </div>
 
   <script>
-    function fingerLine(x1, y1, x2, y2, thickness, fingerW, invert, flat) {
-      if (flat) return ` L ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+    const MM_PER_IN = 25.4;
+    let unit = "mm";
+
+    const inputs = {
+      w: document.getElementById("w"),
+      d: document.getElementById("d"),
+      h: document.getElementById("h"),
+      t: document.getElementById("t"),
+      fw: document.getElementById("fw")
+    };
+    const btnMm = document.getElementById("btnMm");
+    const btnIn = document.getElementById("btnIn");
+    const hasLidEl = document.getElementById("hasLid");
+    const showLabelsEl = document.getElementById("showLabels");
+    const previewEl = document.getElementById("preview");
+
+    function setUnit(nextUnit) {
+      if (unit === nextUnit) return;
+      const factor = nextUnit === "in" ? (1 / MM_PER_IN) : MM_PER_IN;
+      Object.values(inputs).forEach(el => {
+        const val = parseFloat(el.value);
+        if (!isNaN(val)) {
+          el.value = (val * factor).toFixed(nextUnit === "in" ? 2 : 1).replace(/\.0$/, "");
+        }
+      });
+      unit = nextUnit;
+      btnMm.classList.toggle("active", unit === "mm");
+      btnIn.classList.toggle("active", unit === "in");
+      const u = unit === "in" ? "in" : "mm";
+      document.getElementById("lblW").textContent = `Width (${u})`;
+      document.getElementById("lblD").textContent = `Depth (${u})`;
+      document.getElementById("lblH").textContent = `Height (${u})`;
+      document.getElementById("lblT").textContent = `Material Thickness (${u})`;
+      document.getElementById("lblFw").textContent = `Finger Width (${u})`;
+      render();
+    }
+
+    btnMm.addEventListener("click", () => setUnit("mm"));
+    btnIn.addEventListener("click", () => setUnit("in"));
+
+    function toMm(val) {
+      const n = parseFloat(val) || 0;
+      return unit === "in" ? n * MM_PER_IN : n;
+    }
+
+    function fingerLine(x1, y1, x2, y2, thickness, fingerW, invert) {
       const dx = x2 - x1, dy = y2 - y1;
       const len = Math.hypot(dx, dy);
       const ux = dx / len, uy = dy / len;
@@ -90,28 +147,23 @@
       let d = "";
       for (let i = 0; i < count; i++) {
         const out = (i % 2 === 1) ? (invert ? -thickness : thickness) : 0;
-        const sx = x1 + ux * (i * step);
-        const sy = y1 + uy * (i * step);
-        const ex = x1 + ux * ((i + 1) * step);
-        const ey = y1 + uy * ((i + 1) * step);
+        const sx = x1 + ux * (i * step), sy = y1 + uy * (i * step);
+        const ex = x1 + ux * ((i + 1) * step), ey = y1 + uy * ((i + 1) * step);
         if (out !== 0) {
           d += ` L ${(sx + nx * out).toFixed(2)} ${(sy + ny * out).toFixed(2)}`;
           d += ` L ${(ex + nx * out).toFixed(2)} ${(ey + ny * out).toFixed(2)}`;
-          d += ` L ${ex.toFixed(2)} ${ey.toFixed(2)}`;
-        } else {
-          d += ` L ${ex.toFixed(2)} ${ey.toFixed(2)}`;
         }
+        d += ` L ${ex.toFixed(2)} ${ey.toFixed(2)}`;
       }
       return d;
     }
 
-    function makePanelPath(x, y, w, h, t, fw, topInv, rightInv, bottomInv, leftInv, topFlat) {
-      let d = `M ${x.toFixed(2)} ${y.toFixed(2)}`;
-      d += fingerLine(x, y, x + w, y, t, fw, topInv, topFlat);
-      d += fingerLine(x + w, y, x + w, y + h, t, fw, rightInv, false);
-      d += fingerLine(x + w, y + h, x, y + h, t, fw, bottomInv, false);
-      d += fingerLine(x, y + h, x, y, t, fw, leftInv, false);
-      return d + " Z";
+    function makePanelPath(x, y, w, h, t, fw, ti, ri, bi, li) {
+      return `M ${x.toFixed(2)} ${y.toFixed(2)}`
+        + fingerLine(x, y, x + w, y, t, fw, ti)
+        + fingerLine(x + w, y, x + w, y + h, t, fw, ri)
+        + fingerLine(x + w, y + h, x, y + h, t, fw, bi)
+        + fingerLine(x, y + h, x, y, t, fw, li) + " Z";
     }
 
     function makeLabel(x, y, w, h, text) {
@@ -120,70 +172,50 @@
     }
 
     function buildSVG() {
-      const w = parseFloat(document.getElementById("w").value) || 120;
-      const d = parseFloat(document.getElementById("d").value) || 80;
-      const h = parseFloat(document.getElementById("h").value) || 60;
-      const t = parseFloat(document.getElementById("t").value) || 3;
-      const fw = parseFloat(document.getElementById("fw").value) || 12;
-      const includeLid = document.getElementById("lid").checked;
-      const showLabels = document.getElementById("labels").checked;
+      const w = Math.max(10, toMm(inputs.w.value));
+      const d = Math.max(10, toMm(inputs.d.value));
+      const h = Math.max(10, toMm(inputs.h.value));
+      const t = Math.max(0.5, toMm(inputs.t.value));
+      const fw = Math.max(2, toMm(inputs.fw.value));
+      const hasLid = hasLidEl.checked;
+      const showLabels = showLabelsEl.checked;
 
       const pad = t + 8;
-      const topFlat = !includeLid;
-
-      // Layout: Row 1 (Bottom, optional Lid), Row 2 (Front, Back), Row 3 (Left, Right)
-      const row1W = includeLid ? (w * 2 + pad * 3) : (w + pad * 2);
-      const row2W = w * 2 + pad * 3;
-      const row3W = d * 2 + pad * 3;
-      const totalW = Math.max(row1W, row2W, row3W);
+      const totalW = Math.max(w * 2 + pad * 3, d * 2 + pad * 3);
       const totalH = d + h + h + pad * 4;
-
       const panels = [
-        { name: "BOTTOM", x: pad, y: pad, pw: w, ph: d, ti: false, ri: false, bi: false, li: false, tf: false },
-        { name: "FRONT",  x: pad, y: pad * 2 + d, pw: w, ph: h, ti: true, ri: false, bi: true, li: false, tf: topFlat },
-        { name: "BACK",   x: pad * 2 + w, y: pad * 2 + d, pw: w, ph: h, ti: true, ri: false, bi: true, li: false, tf: topFlat },
-        { name: "LEFT",   x: pad, y: pad * 3 + d + h, pw: d, ph: h, ti: true, ri: true, bi: true, li: true, tf: topFlat },
-        { name: "RIGHT",  x: pad * 2 + d, y: pad * 3 + d + h, pw: d, ph: h, ti: true, ri: true, bi: true, li: true, tf: topFlat }
+        { name: "BOTTOM", x: pad, y: pad, pw: w, ph: d, ti: false, ri: false, bi: false, li: false },
+        ...(hasLid ? [{ name: "LID", x: pad * 2 + w, y: pad, pw: w, ph: d, ti: false, ri: false, bi: false, li: false }] : []),
+        { name: "FRONT", x: pad, y: pad * 2 + d, pw: w, ph: h, ti: true, ri: false, bi: true, li: false },
+        { name: "BACK",  x: pad * 2 + w, y: pad * 2 + d, pw: w, ph: h, ti: true, ri: false, bi: true, li: false },
+        { name: "LEFT",  x: pad, y: pad * 3 + d + h, pw: d, ph: h, ti: true, ri: true, bi: true, li: true },
+        { name: "RIGHT", x: pad * 2 + d, y: pad * 3 + d + h, pw: d, ph: h, ti: true, ri: true, bi: true, li: true }
       ];
-
-      if (includeLid) {
-        panels.push({ name: "LID", x: pad * 2 + w, y: pad, pw: w, ph: d, ti: false, ri: false, bi: false, li: false, tf: false });
-      }
-
-      const pathsSvg = panels.map(p =>
-        `<path d="${makePanelPath(p.x, p.y, p.pw, p.ph, t, fw, p.ti, p.ri, p.bi, p.li, p.tf)}" />`
-      ).join("\n          ");
-
-      const labelsSvg = showLabels
-        ? `<g fill="#0055ff" stroke="none">\n          ${panels.map(p => makeLabel(p.x, p.y, p.pw, p.ph, p.name)).join("\n          ")}\n        </g>`
-        : "";
-
-      return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}mm" height="${totalH}mm" viewBox="0 0 ${totalW} ${totalH}">
-        <g fill="none" stroke="#ff0000" stroke-width="0.25">
-          ${pathsSvg}
-        </g>
-        ${labelsSvg}
-      </svg>`;
+      const paths = panels.map(p => `<path d="${makePanelPath(p.x, p.y, p.pw, p.ph, t, fw, p.ti, p.ri, p.bi, p.li)}" />`).join("\n    ");
+      const labels = showLabels ? panels.map(p => makeLabel(p.x, p.y, p.pw, p.ph, p.name)).join("\n    ") : "";
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW.toFixed(2)}mm" height="${totalH.toFixed(2)}mm" viewBox="0 0 ${totalW.toFixed(2)} ${totalH.toFixed(2)}">\n  <g fill="none" stroke="#ff0000" stroke-width="0.25">\n    ${paths}\n  </g>\n  ${showLabels ? `<g fill="#0055ff" stroke="none">\n    ${labels}\n  </g>` : ""}\n</svg>`;
     }
 
     function render() {
-      document.getElementById("preview").innerHTML = buildSVG();
+      previewEl.innerHTML = buildSVG();
     }
 
-    document.querySelectorAll("input").forEach(el => el.addEventListener("input", render));
-    document.querySelectorAll("input[type='checkbox']").forEach(el => el.addEventListener("change", render));
-    document.getElementById("downloadBtn").addEventListener("click", () => {
-      const svg = buildSVG();
-      const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `laser-box-${document.getElementById("w").value}x${document.getElementById("d").value}x${document.getElementById("h").value}.svg`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
+    Object.values(inputs).forEach(el => el.addEventListener("input", render));
+    hasLidEl.addEventListener("change", render);
+    showLabelsEl.addEventListener("change", render);
     render();
+
+    document.getElementById("dl").addEventListener("click", () => {
+      const svg = buildSVG();
+      const blob = new Blob([svg], { type: "image/svg+xml" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      const wMm = Math.round(toMm(inputs.w.value));
+      const dMm = Math.round(toMm(inputs.d.value));
+      const hMm = Math.round(toMm(inputs.h.value));
+      a.download = `laser-box-${wMm}x${dMm}x${hMm}mm.svg`;
+      a.click();
+    });
   </script>
 </body>
 </html>
