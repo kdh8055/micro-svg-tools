@@ -16,6 +16,7 @@
   let state = loadState();
   let currentBp = null;
   let activePresetId = 'standard';
+  let presetPicker = null;
 
   function loadState() {
     try {
@@ -48,27 +49,57 @@
     return state.unit === 'in' ? n * MM_PER_IN : n;
   }
 
-  /* ---------- Build Touch-Friendly Preset Select & Quick Chips ---------- */
-  function buildPresetSelect() {
-    const sel = document.getElementById('selPreset');
-    if (!sel) return;
-    const prevVal = activePresetId || 'custom';
-    sel.innerHTML = '';
-
-    PRESETS.forEach(p => {
-      const opt = document.createElement('option');
-      opt.value = p.id;
-      // Concise 1-line format so iOS Safari native select popover never wraps into 3 lines
-      opt.textContent = `${p.label} (${p.sub})`;
-      sel.appendChild(opt);
+  /* ---------- Build Hybrid Preset Picker (PC Dropdown / Mobile Bottom Sheet) ---------- */
+  function getPresetItems() {
+    const items = PRESETS.map(p => {
+      const lidName = window.MicroShell ? window.MicroShell.t(LID_KEYS[p.lidStyle]) : p.lidStyle;
+      const divTxt = (p.divX || p.divY) ? ` · ${p.divX + 1}×${p.divY + 1}` : '';
+      return {
+        value: p.id,
+        label: p.label,
+        meta: `${lidName}${divTxt}`,
+        dim: `${p.sub}mm`
+      };
     });
+    items.push({
+      value: 'custom',
+      label: window.MicroShell ? window.MicroShell.t('presetCustom') : 'Custom Dimensions',
+      meta: '',
+      dim: `${Math.round(state.w)}×${Math.round(state.d)}×${Math.round(state.h)}mm`
+    });
+    return items;
+  }
 
-    const customOpt = document.createElement('option');
-    customOpt.value = 'custom';
-    customOpt.textContent = `✦ ${window.MicroShell ? window.MicroShell.t('presetCustom') : 'Custom Dimensions'}`;
-    sel.appendChild(customOpt);
-
-    sel.value = PRESETS.some(p => p.id === prevVal) ? prevVal : 'custom';
+  function refreshPresetPicker() {
+    const title = window.MicroShell ? window.MicroShell.t('lblPreset', 'Box Preset') : 'Box Preset';
+    const items = getPresetItems();
+    const val = activePresetId && PRESETS.some(p => p.id === activePresetId) ? activePresetId : 'custom';
+    if (!presetPicker && window.MicroShell && window.MicroShell.createPicker) {
+      presetPicker = window.MicroShell.createPicker({
+        triggerId: 'btnPresetPicker',
+        title,
+        items,
+        selectedValue: val,
+        onSelect: (picked) => {
+          const p = PRESETS.find(item => item.id === picked);
+          if (!p) return;
+          activePresetId = p.id;
+          state.w = p.w;
+          state.d = p.d;
+          state.h = p.h;
+          state.t = p.t;
+          state.fingerW = p.fw;
+          state.lidStyle = p.lidStyle;
+          state.divX = p.divX;
+          state.divY = p.divY;
+          syncAllControlsFromState();
+          updateAll();
+        }
+      });
+    } else if (presetPicker) {
+      presetPicker.setOptions(items, title);
+      presetPicker.setValue(val);
+    }
   }
 
   function buildThicknessChips() {
@@ -164,10 +195,7 @@
   }
 
   function syncChipHighlights() {
-    const sel = document.getElementById('selPreset');
-    if (sel) {
-      sel.value = activePresetId && PRESETS.some(p => p.id === activePresetId) ? activePresetId : 'custom';
-    }
+    refreshPresetPicker();
     document.querySelectorAll('#thicknessChips .chip').forEach(btn => {
       btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.t) - state.t) < 0.015);
     });
@@ -347,25 +375,6 @@
   }
 
   function wireControls() {
-    const selPreset = document.getElementById('selPreset');
-    if (selPreset) {
-      selPreset.addEventListener('change', () => {
-        const p = PRESETS.find(item => item.id === selPreset.value);
-        if (!p) return;
-        activePresetId = p.id;
-        state.w = p.w;
-        state.d = p.d;
-        state.h = p.h;
-        state.t = p.t;
-        state.fingerW = p.fw;
-        state.lidStyle = p.lidStyle;
-        state.divX = p.divX;
-        state.divY = p.divY;
-        syncAllControlsFromState();
-        updateAll();
-      });
-    }
-
     bindSeg('segUnit', val => {
       if (state.unit === val) return;
       state.unit = val;
@@ -601,7 +610,7 @@
         if (currentBp) update3dDock(currentBp);
       },
       onLangChange: () => {
-        buildPresetSelect();
+        refreshPresetPicker();
         syncLidUI();
         if (currentBp) {
           updateToolbarMeta(currentBp);
@@ -614,7 +623,7 @@
       }
     });
 
-    buildPresetSelect();
+    refreshPresetPicker();
     syncAllControlsFromState();
     updateAll();
   });

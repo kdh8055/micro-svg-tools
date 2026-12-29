@@ -729,6 +729,148 @@
       this._toastTimer = setTimeout(() => el.classList.remove('show'), durationMs);
     },
 
+    /* ---------- Unified Hybrid Picker (PC Dropdown / Mobile Bottom Sheet) ---------- */
+    createPicker({ triggerId, title = 'Select Option', items = [], selectedValue = '', onSelect = null } = {}) {
+      const trigger = document.getElementById(triggerId);
+      if (!trigger) return null;
+      const wrapper = trigger.closest('.micro-picker') || trigger.parentElement;
+
+      // Singleton portal backdrop + sheet per picker
+      let backdrop = document.getElementById(`${triggerId}__backdrop`);
+      let sheet = document.getElementById(`${triggerId}__sheet`);
+      if (!backdrop) {
+        backdrop = document.createElement('div');
+        backdrop.id = `${triggerId}__backdrop`;
+        backdrop.className = 'micro-picker-backdrop';
+        document.body.appendChild(backdrop);
+      }
+      if (!sheet) {
+        sheet = document.createElement('div');
+        sheet.id = `${triggerId}__sheet`;
+        sheet.className = 'micro-picker-sheet';
+        sheet.setAttribute('role', 'listbox');
+        sheet.innerHTML =
+          '<div class="micro-picker-handle" aria-hidden="true"></div>' +
+          '<div class="micro-picker-sheet-head">' +
+            '<span class="micro-picker-sheet-title"></span>' +
+            '<button type="button" class="modal-close" aria-label="Close">×</button>' +
+          '</div>' +
+          '<div class="micro-picker-list"></div>';
+        document.body.appendChild(sheet);
+      }
+
+      const titleEl = sheet.querySelector('.micro-picker-sheet-title');
+      const closeBtn = sheet.querySelector('.modal-close');
+      const listEl = sheet.querySelector('.micro-picker-list');
+
+      const api = {
+        _items: items,
+        _value: selectedValue,
+        _title: title,
+        _open: false,
+
+        setOptions(nextItems, nextTitle) {
+          this._items = nextItems || [];
+          if (nextTitle !== undefined) this._title = nextTitle;
+          this.render();
+        },
+        setValue(val) {
+          this._value = val;
+          this.render();
+        },
+        render() {
+          if (titleEl) titleEl.textContent = this._title;
+          const activeItem = this._items.find((it) => String(it.value) === String(this._value));
+          const valSpan = trigger.querySelector('.micro-picker-val');
+          const subSpan = trigger.querySelector('.micro-picker-sub');
+          if (valSpan) valSpan.textContent = activeItem ? activeItem.label : (this._title || 'Custom');
+          if (subSpan) subSpan.textContent = activeItem && activeItem.dim ? activeItem.dim : '';
+
+          if (!listEl) return;
+          listEl.innerHTML = '';
+          this._items.forEach((it) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const isAct = String(it.value) === String(this._value);
+            btn.className = 'micro-picker-opt' + (isAct ? ' active' : '');
+            btn.setAttribute('role', 'option');
+            btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+            btn.innerHTML =
+              `<span class="micro-picker-opt-left">` +
+                `<span class="micro-picker-opt-title"></span>` +
+                (it.meta ? `<span class="micro-picker-opt-meta"></span>` : '') +
+              `</span>` +
+              `<span class="micro-picker-opt-right">` +
+                (it.dim ? `<span class="micro-picker-opt-dim"></span>` : '') +
+                `<span class="micro-picker-opt-check" aria-hidden="true">✓</span>` +
+              `</span>`;
+            btn.querySelector('.micro-picker-opt-title').textContent = it.label || '';
+            const metaEl = btn.querySelector('.micro-picker-opt-meta');
+            if (metaEl) metaEl.textContent = it.meta || '';
+            const dimEl = btn.querySelector('.micro-picker-opt-dim');
+            if (dimEl) dimEl.textContent = it.dim || '';
+
+            btn.addEventListener('click', () => {
+              this._value = it.value;
+              this.close();
+              this.render();
+              if (typeof onSelect === 'function') onSelect(it.value, it);
+            });
+            listEl.appendChild(btn);
+          });
+        },
+        positionDesktop() {
+          if (global.matchMedia('(max-width: 960px)').matches) return;
+          const rect = trigger.getBoundingClientRect();
+          const spaceBelow = global.innerHeight - rect.bottom - 14;
+          const menuH = Math.min(340, Math.max(180, spaceBelow));
+          sheet.style.left = `${Math.round(rect.left)}px`;
+          sheet.style.width = `${Math.round(rect.width)}px`;
+          sheet.style.maxHeight = `${Math.round(menuH)}px`;
+          if (spaceBelow < 180 && rect.top > spaceBelow) {
+            sheet.style.top = 'auto';
+            sheet.style.bottom = `${Math.round(global.innerHeight - rect.top + 6)}px`;
+          } else {
+            sheet.style.bottom = 'auto';
+            sheet.style.top = `${Math.round(rect.bottom + 5)}px`;
+          }
+        },
+        open() {
+          this._open = true;
+          this.render();
+          if (wrapper) wrapper.classList.add('open');
+          trigger.setAttribute('aria-expanded', 'true');
+          backdrop.classList.add('open');
+          sheet.classList.add('open');
+          this.positionDesktop();
+        },
+        close() {
+          this._open = false;
+          if (wrapper) wrapper.classList.remove('open');
+          trigger.setAttribute('aria-expanded', 'false');
+          backdrop.classList.remove('open');
+          sheet.classList.remove('open');
+        },
+        toggle() {
+          if (this._open) this.close();
+          else this.open();
+        }
+      };
+
+      trigger.addEventListener('click', () => api.toggle());
+      backdrop.addEventListener('click', () => api.close());
+      if (closeBtn) closeBtn.addEventListener('click', () => api.close());
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && api._open) api.close();
+      });
+      global.addEventListener('resize', () => {
+        if (api._open) api.positionDesktop();
+      });
+
+      api.render();
+      return api;
+    },
+
     /* ---------- Dismissible PC-Recommended Banner (Mobile Only) ---------- */
     _initPcBanner(storageKey) {
       const banner = document.getElementById('pcBanner');
