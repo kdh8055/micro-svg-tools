@@ -413,6 +413,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Narrow Desktop / iPad (<= 1280px): keep toolbar uncluttered */
+@media (max-width: 1280px) {
+  .bed-badge {
+    display: none;
+  }
+}
+
 /* Mobile Adjustments */
 @media (max-width: 960px) {
   .dim-prefix-wrap {
@@ -432,8 +439,5 @@
   .lid-pic-card svg {
     width: 44px;
     height: 44px;
-  }
-  .bed-badge {
-    display: none;
   }
 }
