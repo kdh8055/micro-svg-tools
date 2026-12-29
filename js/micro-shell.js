@@ -272,14 +272,14 @@
       });
     },
 
-    /* ---------- External Tactile Number Steppers (.num-stepper) ---------- */
+    /* ---------- External Tactile Number Steppers (.num-stepper) ----------
+       Supports single tap/click, keyboard Enter/Space, AND Press-and-Hold
+       continuous stepping (mouse + mobile touch) with smooth acceleration! */
     _initNumberSteppers() {
-      document.addEventListener('click', (e) => {
-        const btn = e.target.closest('.num-stepper .step-btn[data-step]');
-        if (!btn) return;
+      const applyStep = (btn) => {
         const wrap = btn.closest('.num-stepper');
         const input = wrap ? wrap.querySelector('input[type="number"]') : null;
-        if (!input || input.disabled) return;
+        if (!input || input.disabled) return false;
 
         const dir = Number(btn.getAttribute('data-step')) || 0;
         const stepAttr = input.getAttribute('step');
@@ -298,10 +298,82 @@
 
         // Floating-point safe rounding matching step decimal places
         const decimals = (String(step).split('.')[1] || '').length;
-        input.value = decimals > 0 ? next.toFixed(decimals) : String(Math.round(next));
+        const nextStr = decimals > 0 ? next.toFixed(decimals) : String(Math.round(next));
+        if (input.value === nextStr) return false;
 
+        input.value = nextStr;
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+      };
+
+      let holdTimer = null;
+      let repeatTimer = null;
+      let activeBtn = null;
+      let repeatCount = 0;
+
+      const stopHold = () => {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        if (repeatTimer) { clearTimeout(repeatTimer); repeatTimer = null; }
+        if (activeBtn) {
+          activeBtn.classList.remove('is-holding');
+          activeBtn = null;
+        }
+        repeatCount = 0;
+      };
+
+      const scheduleNextRepeat = () => {
+        if (!activeBtn) return;
+        const delay = repeatCount < 8 ? 85 : (repeatCount < 22 ? 48 : 28);
+        repeatTimer = setTimeout(() => {
+          if (!activeBtn) return;
+          repeatCount++;
+          const moved = applyStep(activeBtn);
+          if (!moved) {
+            stopHold();
+            return;
+          }
+          scheduleNextRepeat();
+        }, delay);
+      };
+
+      // Pointer Events handle both Mouse and Touch seamlessly
+      document.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const btn = e.target.closest('.num-stepper .step-btn[data-step]');
+        if (!btn || btn.disabled) return;
+        e.preventDefault(); // Prevents text selection & duplicate click synthesis
+        stopHold();
+        activeBtn = btn;
+        btn.classList.add('is-holding');
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+
+        applyStep(btn);
+        holdTimer = setTimeout(() => {
+          if (!activeBtn) return;
+          scheduleNextRepeat();
+        }, 340);
+      });
+
+      document.addEventListener('pointerup', stopHold);
+      document.addEventListener('pointercancel', stopHold);
+      document.addEventListener('lostpointercapture', stopHold);
+      global.addEventListener('blur', stopHold);
+
+      // Prevent long-press context menu on touch steppers
+      document.addEventListener('contextmenu', (e) => {
+        if (e.target.closest('.num-stepper .step-btn[data-step]')) {
+          e.preventDefault();
+        }
+      });
+
+      // Keyboard accessibility (Enter / Space)
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const btn = e.target.closest('.num-stepper .step-btn[data-step]');
+        if (!btn) return;
+        e.preventDefault();
+        applyStep(btn);
       });
     },
 

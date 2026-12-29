@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Micro Studio — 1호기 Laser Cut Box SVG Generator (v2.2)
-   App State, Control Wiring, Live Preview, Docked 3D Card & JSON Save/Load
+   Micro Studio — 1호기 Laser Cut Box SVG Generator (v2.3)
+   App State, Control Wiring, Borderless 3D Strip, Preset Dropdown & Status Notes
    ========================================================================== */
 (function () {
   'use strict';
@@ -10,7 +10,8 @@
   const exporter = window.MB.exporter;
 
   const MM_PER_IN = CONSTANTS.MM_PER_IN;
-  const PX_PER_MM = 2.6; // Balanced 100% reading scale (Fits comfortably on desktop & mobile)
+  const PX_PER_MM = 2.6;
+  const LID_KEYS = { closed: 'lidClosed', open: 'lidOpen', scoop: 'lidScoop', liftoff: 'lidLiftoff' };
 
   let state = loadState();
   let currentBp = null;
@@ -47,32 +48,28 @@
     return state.unit === 'in' ? n * MM_PER_IN : n;
   }
 
-  /* ---------- Build Dynamic Chip Grids ---------- */
-  function buildPresetChips() {
-    const wrap = document.getElementById('presetChips');
-    if (!wrap) return;
-    wrap.innerHTML = '';
+  /* ---------- Build Touch-Friendly Preset Select & Quick Chips ---------- */
+  function buildPresetSelect() {
+    const sel = document.getElementById('selPreset');
+    if (!sel) return;
+    const prevVal = activePresetId || 'custom';
+    sel.innerHTML = '';
+
     PRESETS.forEach(p => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'chip preset-chip' + (p.id === activePresetId ? ' active' : '');
-      btn.dataset.preset = p.id;
-      btn.innerHTML = `<span class="p-title">${p.label}</span><span class="p-sub">${p.sub}</span>`;
-      btn.addEventListener('click', () => {
-        activePresetId = p.id;
-        state.w = p.w;
-        state.d = p.d;
-        state.h = p.h;
-        state.t = p.t;
-        state.fingerW = p.fw;
-        state.lidStyle = p.lidStyle;
-        state.divX = p.divX;
-        state.divY = p.divY;
-        syncAllControlsFromState();
-        updateAll();
-      });
-      wrap.appendChild(btn);
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      const lidName = window.MicroShell ? window.MicroShell.t(LID_KEYS[p.lidStyle]) : p.lidStyle;
+      const divTxt = (p.divX || p.divY) ? ` · ${p.divX + 1}×${p.divY + 1}` : '';
+      opt.textContent = `${p.label} — ${p.sub}mm (${lidName}${divTxt})`;
+      sel.appendChild(opt);
     });
+
+    const customOpt = document.createElement('option');
+    customOpt.value = 'custom';
+    customOpt.textContent = `✦ ${window.MicroShell ? window.MicroShell.t('presetCustom') : 'Custom Dimensions'}`;
+    sel.appendChild(customOpt);
+
+    sel.value = PRESETS.some(p => p.id === prevVal) ? prevVal : 'custom';
   }
 
   function buildThicknessChips() {
@@ -149,21 +146,36 @@
     });
   }
 
-  function syncChipHighlights() {
-    document.querySelectorAll('#presetChips .chip').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.preset === activePresetId);
+  function syncLidUI() {
+    const activeBadge = document.getElementById('activeLidName');
+    if (activeBadge && window.MicroShell) {
+      activeBadge.textContent = window.MicroShell.t(LID_KEYS[state.lidStyle] || 'lidClosed');
+    }
+    document.querySelectorAll('#lidGrid .lid-pic-card').forEach(btn => {
+      const val = btn.dataset.val;
+      const isAct = val === state.lidStyle;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+      if (window.MicroShell && LID_KEYS[val]) {
+        const lbl = window.MicroShell.t(LID_KEYS[val]);
+        btn.setAttribute('title', lbl);
+        btn.setAttribute('aria-label', lbl);
+      }
     });
+  }
+
+  function syncChipHighlights() {
+    const sel = document.getElementById('selPreset');
+    if (sel) {
+      sel.value = activePresetId && PRESETS.some(p => p.id === activePresetId) ? activePresetId : 'custom';
+    }
     document.querySelectorAll('#thicknessChips .chip').forEach(btn => {
       btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.t) - state.t) < 0.015);
     });
     document.querySelectorAll('#kerfChips .chip').forEach(btn => {
       btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.kerf) - state.kerf) < 0.004);
     });
-    document.querySelectorAll('#lidGrid .lid-chip').forEach(btn => {
-      const isAct = btn.dataset.val === state.lidStyle;
-      btn.classList.toggle('active', isAct);
-      btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
-    });
+    syncLidUI();
   }
 
   function syncAllControlsFromState() {
@@ -190,7 +202,7 @@
     if (window.MicroShell) window.MicroShell.syncSegments();
   }
 
-  /* ---------- Render Preview & Docked 3D Isometric Strip ---------- */
+  /* ---------- Render Preview & Borderless 3D Dock ---------- */
   function applyZoomToSheet() {
     const sheet = document.querySelector('#canvasScroll .sheet-page');
     if (!sheet || !currentBp) return;
@@ -213,14 +225,9 @@
       ? `${(l.totalCutMm / 304.8).toFixed(1)}ft`
       : `${(l.totalCutMm / 1000).toFixed(1)}m`;
 
-    if (info) {
-      info.textContent = `${sheetDim} · ${l.partCount} parts · ${cutLenStr}`;
-    }
-    if (bedBadge) {
-      bedBadge.textContent = l.bedFit;
-    }
+    if (info) info.textContent = `${sheetDim} · ${l.partCount} parts · ${cutLenStr}`;
+    if (bedBadge) bedBadge.textContent = l.bedFit;
 
-    // Localized Amber/Orange Warning Bar (explicit hidden + class sync)
     const warnBar = document.getElementById('warnBar');
     const warnMsg = document.getElementById('warnMsg');
     if (warnBar && warnMsg) {
@@ -241,23 +248,23 @@
   }
 
   function update3dDock(bp) {
-    const dock = document.getElementById('isoDock');
-    const thumb = document.getElementById('isoDockThumb');
+    const body = document.getElementById('isoDockBody');
+    const stage = document.getElementById('isoDockStage');
     const dimsEl = document.getElementById('isoDockDims');
     const specsEl = document.getElementById('isoDockSpecs');
     const pillLid = document.getElementById('isoPillLid');
     const pillParts = document.getElementById('isoPillParts');
-    if (!dock || !thumb) return;
+    if (!body || !stage) return;
 
     const visible = Boolean(state.show3d);
-    dock.hidden = !visible;
-    dock.classList.toggle('is-hidden', !visible);
+    body.hidden = !visible;
+    body.classList.toggle('is-collapsed', !visible);
     if (!visible) return;
 
-    thumb.innerHTML = buildIsometricSvg(bp.spec);
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    stage.innerHTML = buildIsometricSvg(bp.spec, isDark);
 
     const s = bp.spec;
-    const lidKeys = { closed: 'lidClosed', open: 'lidOpen', scoop: 'lidScoop', liftoff: 'lidLiftoff' };
     if (dimsEl) {
       dimsEl.textContent = s.unit === 'in'
         ? `${(s.outerW / MM_PER_IN).toFixed(2)} × ${(s.outerD / MM_PER_IN).toFixed(2)} × ${(s.outerH / MM_PER_IN).toFixed(2)} in`
@@ -268,7 +275,7 @@
       specsEl.textContent = `${refLbl} · T ${s.t}mm · K ${s.kerf.toFixed(2)}mm`;
     }
     if (pillLid) {
-      pillLid.textContent = window.MicroShell.t(lidKeys[s.lidStyle] || 'lidClosed');
+      pillLid.textContent = window.MicroShell.t(LID_KEYS[s.lidStyle] || 'lidClosed');
     }
     if (pillParts) {
       const partsWord = window.MicroShell.t('isoParts', 'Parts');
@@ -282,6 +289,24 @@
     const s = bp.spec;
     const l = bp.layout;
     banner.textContent = `Outer ${s.outerW}×${s.outerD}×${s.outerH} mm · T=${s.t}mm · Kerf=${s.kerf.toFixed(2)}mm · Sheet ${Math.round(bp.w)}×${Math.round(bp.h)}mm (${l.partCount} parts)`;
+  }
+
+  function resetDownloadStatuses() {
+    ['pdfStatus', 'jpgStatus', 'svgEditStatus', 'svgOutlineStatus'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.display = 'none';
+      el.className = 'status-note';
+      el.textContent = '';
+    });
+  }
+
+  function setStatus(id, msg, isErr = false) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.className = isErr ? 'status-note error' : 'status-note';
+    el.style.display = msg ? 'block' : 'none';
   }
 
   function updateAll() {
@@ -323,6 +348,25 @@
   }
 
   function wireControls() {
+    const selPreset = document.getElementById('selPreset');
+    if (selPreset) {
+      selPreset.addEventListener('change', () => {
+        const p = PRESETS.find(item => item.id === selPreset.value);
+        if (!p) return;
+        activePresetId = p.id;
+        state.w = p.w;
+        state.d = p.d;
+        state.h = p.h;
+        state.t = p.t;
+        state.fingerW = p.fw;
+        state.lidStyle = p.lidStyle;
+        state.divX = p.divX;
+        state.divY = p.divY;
+        syncAllControlsFromState();
+        updateAll();
+      });
+    }
+
     bindSeg('segUnit', val => {
       if (state.unit === val) return;
       state.unit = val;
@@ -357,7 +401,7 @@
     const lidGrid = document.getElementById('lidGrid');
     if (lidGrid) {
       lidGrid.addEventListener('click', e => {
-        const btn = e.target.closest('.lid-chip[data-val]');
+        const btn = e.target.closest('.lid-pic-card[data-val]');
         if (!btn) return;
         activePresetId = '';
         state.lidStyle = btn.dataset.val;
@@ -468,17 +512,11 @@
     const btnDlOpen = document.getElementById('btnOpenDownload');
     if (btnDlOpen) {
       btnDlOpen.addEventListener('click', () => {
+        resetDownloadStatuses();
         updateDownloadBanner(currentBp);
         window.MicroShell.openModal('downloadModal');
       });
     }
-
-    const setStatus = (id, msg) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = msg;
-      el.style.display = msg ? 'block' : 'none';
-    };
 
     const btnPdf = document.getElementById('btnDlPdf');
     if (btnPdf) {
@@ -486,10 +524,11 @@
         try {
           btnPdf.disabled = true;
           await exporter.exportPdf(currentBp, m => setStatus('pdfStatus', m));
-          setStatus('pdfStatus', '');
-          window.MicroShell.toast(window.MicroShell.t('toastDlOk'));
+          const note = window.MicroShell.t('dlNotePdf');
+          setStatus('pdfStatus', `✓ ${note}`);
+          window.MicroShell.toast(note);
         } catch (err) {
-          setStatus('pdfStatus', err.message || 'PDF export failed');
+          setStatus('pdfStatus', err.message || 'PDF export failed', true);
         } finally {
           btnPdf.disabled = false;
         }
@@ -502,10 +541,11 @@
         try {
           btnJpg.disabled = true;
           await exporter.exportJpg(currentBp, m => setStatus('jpgStatus', m));
-          setStatus('jpgStatus', '');
-          window.MicroShell.toast(window.MicroShell.t('toastDlOk'));
+          const note = window.MicroShell.t('dlNoteJpg');
+          setStatus('jpgStatus', `✓ ${note}`);
+          window.MicroShell.toast(note);
         } catch (err) {
-          setStatus('jpgStatus', err.message || 'JPG export failed');
+          setStatus('jpgStatus', err.message || 'JPG export failed', true);
         } finally {
           btnJpg.disabled = false;
         }
@@ -515,8 +555,14 @@
     const btnSvgEdit = document.getElementById('btnSvgEditable');
     if (btnSvgEdit) {
       btnSvgEdit.addEventListener('click', () => {
-        exporter.exportEditableSvg(currentBp);
-        window.MicroShell.toast(window.MicroShell.t('toastDlOk'));
+        try {
+          exporter.exportEditableSvg(currentBp);
+          const note = window.MicroShell.t('dlNoteSvgEdit');
+          setStatus('svgEditStatus', `✓ ${note}`);
+          window.MicroShell.toast(note);
+        } catch (err) {
+          setStatus('svgEditStatus', err.message || 'SVG export failed', true);
+        }
       });
     }
 
@@ -526,10 +572,11 @@
         try {
           btnSvgOut.disabled = true;
           await exporter.exportOutlineSvg(currentBp, m => setStatus('svgOutlineStatus', m));
-          setStatus('svgOutlineStatus', '');
-          window.MicroShell.toast(window.MicroShell.t('toastDlOk'));
+          const note = window.MicroShell.t('dlNoteSvgOut');
+          setStatus('svgOutlineStatus', `✓ ${note}`);
+          window.MicroShell.toast(note);
         } catch (err) {
-          setStatus('svgOutlineStatus', err.message || 'Outline SVG export failed');
+          setStatus('svgOutlineStatus', err.message || 'Outline SVG export failed', true);
         } finally {
           btnSvgOut.disabled = false;
         }
@@ -539,7 +586,6 @@
 
   /* ---------- Init ---------- */
   document.addEventListener('DOMContentLoaded', () => {
-    buildPresetChips();
     buildThicknessChips();
     buildKerfChips();
     wireControls();
@@ -552,7 +598,12 @@
         return { width: currentBp.w * PX_PER_MM, height: currentBp.h * PX_PER_MM };
       },
       onZoomChange: () => applyZoomToSheet(),
+      onThemeChange: () => {
+        if (currentBp) update3dDock(currentBp);
+      },
       onLangChange: () => {
+        buildPresetSelect();
+        syncLidUI();
         if (currentBp) {
           updateToolbarMeta(currentBp);
           update3dDock(currentBp);
@@ -564,6 +615,7 @@
       }
     });
 
+    buildPresetSelect();
     syncAllControlsFromState();
     updateAll();
   });

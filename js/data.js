@@ -99,6 +99,8 @@
       modeDetail: 'Detail Mode',
 
       sec1: '1. Quick Presets & Unit',
+      lblPreset: 'Box Preset',
+      presetCustom: 'Custom Dimensions',
       lblUnit: 'Unit',
       lblDimRef: 'Dimensions',
       optOutside: 'Outside',
@@ -109,6 +111,7 @@
       lblDepth: 'Depth',
       lblHeight: 'Height',
       lblThickness: 'Material Thickness (Caliper)',
+      lblThickShort: 'Thickness',
       thicknessHint: 'Measure actual sheet with calipers (e.g. 2.85mm for 3mm ply).',
 
       sec3: '3. Lid Style & Dividers',
@@ -123,8 +126,9 @@
 
       sec4: '4. Kerf & Finger Joints',
       lblKerf: 'Laser Kerf Compensation',
+      lblKerfShort: 'Kerf',
       kerfHint: 'Set 0.00 if applying Kerf Offset inside LightBurn.',
-      lblFingerW: 'Finger Width',
+      lblFingerW: 'Finger W',
       chkKerfTest: 'Add 2-Piece Kerf Fit Test Strip',
       kerfTestTag: 'Scrap Test',
 
@@ -137,7 +141,7 @@
       chkLabels: 'Panel Labels & Glue Guides (#0055ff)',
       chkCalib: '30mm / 1" Scale Verification Square',
       chkSpecs: 'Blueprint Specs Annotation',
-      chk3d: 'Show 3D Isometric Preview',
+      chk3d: '3D',
       legendCut: 'Cut (#FF0000)',
       legendEngrave: 'Engrave / Guide (#0055FF)',
       isoTitle: '3D Assembly Preview',
@@ -177,6 +181,10 @@
       toastLoaded: 'Project JSON loaded',
       toastLoadErr: 'Invalid JSON project file',
       toastDlOk: 'Download ready!',
+      dlNotePdf: 'PDF downloaded — set printer scale to "Actual Size (100%)" (Do NOT Fit to Page).',
+      dlNoteJpg: 'High-resolution 300dpi JPG blueprint image downloaded.',
+      dlNoteSvgEdit: 'Editable true-scale mm SVG downloaded (Red #FF0000 = Cut · Blue #0055FF = Engrave).',
+      dlNoteSvgOut: 'Outline Path SVG downloaded — all labels converted to vector paths (zero missing fonts).',
       warnThin: 'Material thickness too large for current box size (clamped safely).',
       warnDiv: 'Some dividers were clamped to maintain minimum cell clearance.'
     },
@@ -191,6 +199,8 @@
       modeDetail: '상세 모드',
 
       sec1: '1. 퀵 프리셋 & 단위',
+      lblPreset: '박스 프리셋',
+      presetCustom: '사용자 지정 치수',
       lblUnit: '단위',
       lblDimRef: '치수 기준',
       optOutside: '외경',
@@ -201,6 +211,7 @@
       lblDepth: '세로',
       lblHeight: '높이',
       lblThickness: '소재 두께 (실측값 권장)',
+      lblThickShort: '두께',
       thicknessHint: '캘리퍼스로 잰 실제 판재 두께를 입력하세요 (예: 3T 합판 → 2.85mm).',
 
       sec3: '3. 뚜껑 방식 & 내부 칸막이',
@@ -215,6 +226,7 @@
 
       sec4: '4. 커프(Kerf) & 핑거 조인트',
       lblKerf: '레이저 커프 보정',
+      lblKerfShort: '커프',
       kerfHint: 'LightBurn에서 커프 오프셋을 별도 적용한다면 0.00으로 설정하세요.',
       lblFingerW: '핑거 폭',
       chkKerfTest: '2피스 커프 압입 테스트 조각 추가',
@@ -229,7 +241,7 @@
       chkLabels: '패널 라벨 & 조립 가이드 (#0055ff)',
       chkCalib: '30mm / 1인치 실측 검증 스퀘어',
       chkSpecs: '도면 치수 스펙 주석 표시',
-      chk3d: '3D 아이소메트릭 미리보기 표시',
+      chk3d: '3D',
       legendCut: '컷팅 (#FF0000)',
       legendEngrave: '각인 / 가이드 (#0055FF)',
       isoTitle: '3D 조립 미리보기',
@@ -269,6 +281,10 @@
       toastLoaded: '프로젝트 JSON을 불러왔습니다',
       toastLoadErr: '올바른 JSON 파일이 아닙니다',
       toastDlOk: '다운로드가 완료되었습니다!',
+      dlNotePdf: 'PDF 저장 완료 — 인쇄 시 "실제 크기(100%)"로 출력하세요 (용지 맞춤 해제).',
+      dlNoteJpg: '고해상도 300dpi JPG 도면 이미지가 저장되었습니다.',
+      dlNoteSvgEdit: '편집용 실측 mm SVG 저장 완료 (빨강 #FF0000=컷팅 · 파랑 #0055FF=각인).',
+      dlNoteSvgOut: '아웃라인 패스 SVG 저장 완료 — 모든 텍스트가 벡터 패스로 변환되었습니다.',
       warnThin: '현재 박스 크기에 비해 두께가 너무 커 안전 범위로 보정했습니다.',
       warnDiv: '최소 칸 간격을 유지하기 위해 일부 칸막이 수가 조정되었습니다.'
     },
@@ -283,6 +299,8 @@
       modeDetail: '詳細モード',
 
       sec1: '1. プリセット & 単位',
+      lblPreset: '箱プリセット',
+      presetCustom: 'カスタム寸法',
       lblUnit: '単位',
       lblDimRef: '寸法基準',
       optOutside: '外寸',
@@ -293,6 +311,7 @@
       lblDepth: '奥行',
       lblHeight: '高さ',
       lblThickness: '板厚（実測値推奨）',
+      lblThickShort: '板厚',
       thicknessHint: 'ノギスで測った実際の板厚を入力してください（例: 2.85mm）。',
 
       sec3: '3. フタ形状 & 仕切り',
@@ -307,6 +326,7 @@
 
       sec4: '4. カーフ補正 & ジョイント',
       lblKerf: 'カーフ（切り代）補正',
+      lblKerfShort: 'カーフ',
       kerfHint: 'LightBurn側でカーフ補正する場合は 0.00 に設定してください。',
       lblFingerW: 'タブ幅',
       chkKerfTest: '2ピース嵌合テスト片を追加',
@@ -321,7 +341,7 @@
       chkLabels: 'パネル名・接着ガイド (#0055ff)',
       chkCalib: '30mm / 1インチ実寸確認枠',
       chkSpecs: '図面スペック注記',
-      chk3d: '3Dプレビューを表示',
+      chk3d: '3D',
       legendCut: 'カット (#FF0000)',
       legendEngrave: '彫刻 / ガイド (#0055FF)',
       isoTitle: '3D 組立プレビュー',
@@ -361,6 +381,10 @@
       toastLoaded: 'プロジェクトJSONを読み込みました',
       toastLoadErr: '無効なJSONファイルです',
       toastDlOk: 'ダウンロード完了！',
+      dlNotePdf: 'PDF保存完了 — 印刷時は「実際のサイズ(100%)」を指定してください。',
+      dlNoteJpg: '高解像度 300dpi JPG 図面イメージを保存しました。',
+      dlNoteSvgEdit: '編集用 実寸mm SVG保存完了（赤 #FF0000=カット・青 #0055FF=彫刻）。',
+      dlNoteSvgOut: 'アウトラインSVG保存完了 — 全テキストをパス化しました（文字化けゼロ）。',
       warnThin: '箱サイズに対し板厚が大きすぎるため安全範囲に補正しました。',
       warnDiv: '最小マス幅を保つため一部の仕切り数を調整しました。'
     },
@@ -375,6 +399,8 @@
       modeDetail: '高级模式',
 
       sec1: '1. 快速预设与单位',
+      lblPreset: '盒体预设',
+      presetCustom: '自定义尺寸',
       lblUnit: '单位',
       lblDimRef: '尺寸基准',
       optOutside: '外径',
@@ -385,6 +411,7 @@
       lblDepth: '深',
       lblHeight: '高',
       lblThickness: '板材厚度（建议游标卡尺实测）',
+      lblThickShort: '板厚',
       thicknessHint: '请输入实测板材厚度（如标称3mm胶合板常为2.85mm）。',
 
       sec3: '3. 盒盖样式与内隔板',
@@ -399,8 +426,9 @@
 
       sec4: '4. 切缝补偿 (Kerf) 与榫齿',
       lblKerf: '激光切缝补偿',
+      lblKerfShort: '切缝',
       kerfHint: '若在 LightBurn 中开启切缝补偿，此处请设为 0.00。',
-      lblFingerW: '榫齿宽度',
+      lblFingerW: '榫齿宽',
       chkKerfTest: '附加 2件式松紧试切条',
       kerfTestTag: '废料试切',
 
@@ -413,7 +441,7 @@
       chkLabels: '面板标签与粘接引导 (#0055ff)',
       chkCalib: '30mm / 1英寸实寸校准框',
       chkSpecs: '图纸参数标注',
-      chk3d: '显示 3D 立体预览',
+      chk3d: '3D',
       legendCut: '切割 (#FF0000)',
       legendEngrave: '雕刻 / 引导 (#0055FF)',
       isoTitle: '3D 立体预览',
@@ -453,6 +481,10 @@
       toastLoaded: '已导入项目 JSON',
       toastLoadErr: '无效的 JSON 项目文件',
       toastDlOk: '下载已准备就绪！',
+      dlNotePdf: 'PDF 已下载 — 纸模打印请选择“实际大小 (100%)”（切勿自适应缩放）。',
+      dlNoteJpg: '高清 300dpi JPG 参考图纸已保存。',
+      dlNoteSvgEdit: '可编辑实寸 mm SVG 已保存（红 #FF0000=切割 · 蓝 #0055FF=雕刻）。',
+      dlNoteSvgOut: '路径转曲 SVG 已保存 — 所有文字已转为矢量路径（零缺字）。',
       warnThin: '板厚相对盒体过大，已自动限制至安全范围。',
       warnDiv: '为保证最小格距，已自动调整隔板数量。'
     }

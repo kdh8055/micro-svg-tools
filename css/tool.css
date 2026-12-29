@@ -1,50 +1,22 @@
 /* ==========================================================================
-   Micro Studio — Laser Cut Box Generator (v2.2)
+   Micro Studio — Laser Cut Box Generator (v2.3)
    Tool-specific styles layered cleanly on top of css/micro-core.css
    ========================================================================== */
 
-/* 1. Docked 3D Assembly Preview Strip (Left Sidebar, right above Mode Tabs) */
+/* 1. Borderless Enlarged 3D Assembly Preview + Always-Accessible Top-Right Toggle */
 .iso-dock {
-  display: grid;
-  grid-template-columns: 122px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
-.iso-dock.is-hidden {
-  display: none !important;
-}
-.iso-dock-thumb {
-  width: 122px;
-  height: 84px;
-  background: #ffffff;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  display: grid;
-  place-items: center;
-  padding: 2px 4px;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-}
-.iso-dock-thumb svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.iso-dock-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-.iso-dock-head {
+.iso-dock-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
+  padding: 5px 14px 4px;
 }
 .iso-dock-label {
   font-size: 10px;
@@ -53,8 +25,61 @@
   letter-spacing: 0.06em;
   color: var(--text-muted);
 }
+.iso-toggle-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-sub);
+  cursor: pointer;
+  user-select: none;
+  padding: 2px 6px;
+  border-radius: 5px;
+  transition: background-color 0.14s, color 0.14s;
+}
+.iso-toggle-check:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.iso-toggle-check input[type="checkbox"] {
+  width: 13.5px;
+  height: 13.5px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+
+.iso-dock-body {
+  display: grid;
+  grid-template-columns: 164px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 2px 14px 10px;
+}
+.iso-dock-body.is-collapsed {
+  display: none !important;
+}
+/* Borderless, transparent 3D stage (no enclosing white box!) */
+.iso-dock-stage {
+  width: 164px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+.iso-dock-stage svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.iso-dock-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
 .iso-dock-dims {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -81,7 +106,7 @@
 .iso-mini-pill {
   font-size: 10px;
   font-weight: 700;
-  padding: 1.5px 6px;
+  padding: 2px 7px;
   border-radius: 999px;
   background: var(--blue-soft);
   border: 1px solid var(--blue-border);
@@ -95,34 +120,28 @@
   color: var(--text-sub);
 }
 
-/* 2. Quick Presets: Clean 2-Column Split Pills (zero truncation in any language) */
-.preset-chip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 6px 9px;
-  min-height: 31px;
-  text-align: left;
-}
-.preset-chip .p-title {
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.preset-chip .p-sub {
-  font-size: 9.5px;
+/* 2. Quick Preset Touch-Friendly Native Dropdown */
+.preset-select {
+  width: 100%;
+  height: 34px;
+  padding: 0 30px 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--surface-input);
+  color: var(--text);
+  font-size: 12px;
   font-weight: 600;
-  opacity: 0.72;
+  cursor: pointer;
+  outline: none;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  flex-shrink: 0;
+  transition: border-color 0.14s, box-shadow 0.14s;
+}
+.preset-select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px var(--blue-soft);
 }
 
-/* 3. Box Dimensions: Inline Prefix + Vertical Divider ("X · Width | 120 mm") */
+/* 3. Aligned Inline Prefix Inputs ("X Width | 120 mm", "Thick | 3.0 mm", "Kerf | 0.10 mm", "Finger W | 12 mm") */
 .dim-stack {
   display: flex;
   flex-direction: column;
@@ -147,7 +166,7 @@
 .dim-prefix {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   width: 96px;
   flex-shrink: 0;
   padding: 0 8px;
@@ -158,6 +177,8 @@
   color: var(--text-muted);
   user-select: none;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .dim-axis {
   display: inline-grid;
@@ -201,74 +222,110 @@
   user-select: none;
 }
 
-/* 4. Lid Style 2x2 Uniform Icon Selector with Unmistakable Active Indicator */
-.lid-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+/* Tactile Press-and-Hold Feedback on Stepper Buttons */
+.num-stepper .step-btn {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.lid-chip {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--border);
-  background: var(--surface-input);
-  color: var(--text-sub);
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: left;
-  transition: background-color 0.14s, border-color 0.14s, color 0.14s, box-shadow 0.14s;
-  min-height: 38px;
-}
-.lid-chip:hover {
-  background: var(--surface-hover);
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-.lid-chip.active {
+.num-stepper .step-btn.is-holding {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-text);
-  font-weight: 700;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-}
-.lid-chip svg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  display: block;
-}
-.lid-chip .lid-check {
-  margin-left: auto;
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  background: var(--blue);
-  color: #ffffff;
-  font-size: 9px;
-  font-weight: 900;
-  display: none;
-  place-items: center;
-  flex-shrink: 0;
-}
-.lid-chip.active .lid-check {
-  display: grid;
+  transform: scale(0.95);
 }
 
-/* 5. Thickness & Kerf Quick Chips */
+/* 4. Single-Row 6-Column Thickness Chips & 4-Column Kerf Chips */
+.chip-grid.cols-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
 .mini-chips {
   margin-bottom: 6px;
 }
 .mini-chips .chip {
-  padding: 4px 3px;
+  padding: 4px 2px;
   font-size: 10.5px;
-  min-height: 27px;
+  min-height: 28px;
   font-variant-numeric: tabular-nums;
 }
+
+/* 5. Lid Style: 4 Large Text-Free 3D Shaded Pictorial Cards in 1 Horizontal Row */
+.lid-active-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--blue);
+  background: var(--blue-soft);
+  border: 1px solid var(--blue-border);
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.lid-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.lid-pic-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 68px;
+  padding: 6px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  background: var(--surface-input);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.14s, background-color 0.14s, box-shadow 0.14s, transform 0.12s;
+}
+.lid-pic-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  transform: translateY(-1px);
+}
+.lid-pic-card.active {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  box-shadow: 0 0 0 1.5px var(--blue), 0 4px 12px var(--blue-glow);
+}
+.lid-pic-card svg {
+  width: 48px;
+  height: 48px;
+  display: block;
+}
+.lid-pic-card .lid-check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 900;
+  display: none;
+  place-items: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.lid-pic-card.active .lid-check {
+  display: grid;
+}
+
+/* Adaptive fills inside the 4 pictorial 3D lid SVGs */
+.lid-pic-card .p-front { fill: #ffffff; stroke: #334155; }
+.lid-pic-card .p-right { fill: #d8e0ec; stroke: #334155; }
+.lid-pic-card .p-top   { fill: #f1f5f9; stroke: #334155; }
+.lid-pic-card .p-inner { fill: #94a3b8; stroke: #475569; }
+.lid-pic-card .p-lid-t { fill: #dbeafe; stroke: #2563eb; }
+.lid-pic-card .p-lid-s { fill: #93c5fd; stroke: #2563eb; }
+[data-theme="dark"] .lid-pic-card .p-front { fill: #323540; stroke: #e4e4e7; }
+[data-theme="dark"] .lid-pic-card .p-right { fill: #242730; stroke: #e4e4e7; }
+[data-theme="dark"] .lid-pic-card .p-top   { fill: #3f4350; stroke: #e4e4e7; }
+[data-theme="dark"] .lid-pic-card .p-inner { fill: #181a20; stroke: #71717a; }
+[data-theme="dark"] .lid-pic-card .p-lid-t { fill: #60a5fa; stroke: #bfdbfe; }
+[data-theme="dark"] .lid-pic-card .p-lid-s { fill: #2563eb; stroke: #bfdbfe; }
 
 /* 6. 12호기-Style Amber/Orange Warning Bar */
 .box-warn-bar {
@@ -293,7 +350,7 @@
   line-height: 1.2;
 }
 
-/* 7. Laser Layer Legend Strip (Vivid Color Swatches) */
+/* 7. Laser Layer Legend Strip */
 .layer-legend {
   display: flex;
   align-items: center;
@@ -338,7 +395,6 @@
   height: 100%;
 }
 
-/* Blueprint Bed Fit Pill in Toolbar Center */
 .bed-badge {
   display: inline-flex;
   align-items: center;
@@ -355,13 +411,20 @@
 
 /* Mobile Adjustments */
 @media (max-width: 960px) {
-  .iso-dock {
-    grid-template-columns: 106px minmax(0, 1fr);
-    padding: 7px 12px;
+  .iso-dock-body {
+    grid-template-columns: 146px minmax(0, 1fr);
+    padding: 2px 12px 9px;
   }
-  .iso-dock-thumb {
-    width: 106px;
-    height: 74px;
+  .iso-dock-stage {
+    width: 146px;
+    height: 100px;
+  }
+  .lid-pic-card {
+    height: 62px;
+  }
+  .lid-pic-card svg {
+    width: 44px;
+    height: 44px;
   }
   .bed-badge {
     display: none;

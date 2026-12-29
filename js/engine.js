@@ -932,9 +932,9 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Live 3D Isometric Assembly Preview SVG (Screen-Only Widget)
+     7. Live 3D Isometric Assembly Preview SVG (Adaptive Light/Dark, Borderless)
      ------------------------------------------------------------------------ */
-  function buildIsometricSvg(spec) {
+  function buildIsometricSvg(spec, isDark = false) {
     const W = spec.outerW;
     const D = spec.outerD;
     const H = spec.baseH;
@@ -943,7 +943,43 @@
     const isScoop = spec.lidStyle === 'scoop';
     const liftGap = isLift ? Math.max(14, H * 0.28) : 0;
 
-    // Isometric projection (30 deg)
+    // Theme-adaptive studio blueprint palette (borderless over Light #F3F4F6 or Dark #1C1C1F)
+    const pal = isDark ? {
+      stroke: '#e4e4e7',
+      innerStroke: '#71717a',
+      frontFill: '#2f323b',
+      rightFill: '#252830',
+      topFill: '#3b3f4a',
+      innerBack: '#1c1e24',
+      innerSide: '#22252d',
+      innerFloor: '#181a20',
+      lidFront: '#2563eb',
+      lidRight: '#1d4ed8',
+      lidTop: '#60a5fa',
+      lidStroke: '#93c5fd',
+      divFill1: 'rgba(96,165,250,0.22)',
+      divFill2: 'rgba(96,165,250,0.32)',
+      accent: '#60a5fa',
+      dimTxt: '#a1a1aa'
+    } : {
+      stroke: '#1e293b',
+      innerStroke: '#64748b',
+      frontFill: '#ffffff',
+      rightFill: '#dce3ee',
+      topFill: '#f8fafc',
+      innerBack: '#bcc7d6',
+      innerSide: '#cfd8e4',
+      innerFloor: '#d9e1ec',
+      lidFront: '#bfdbfe',
+      lidRight: '#93c5fd',
+      lidTop: '#eff6ff',
+      lidStroke: '#1d4ed8',
+      divFill1: 'rgba(37,99,235,0.16)',
+      divFill2: 'rgba(37,99,235,0.24)',
+      accent: '#2563eb',
+      dimTxt: '#475569'
+    };
+
     const cos30 = 0.8660254;
     const sin30 = 0.5;
     const proj = (x, y, z) => [(x - y) * cos30, (x + y) * sin30 - z];
@@ -963,9 +999,9 @@
 
     const spanX = Math.max(1, maxX - minX);
     const spanY = Math.max(1, maxY - minY);
-    const vw = 200, vh = 156;
-    const scale = Math.min((vw - 44) / spanX, (vh - 38) / spanY);
-    const ox = vw / 2 - ((minX + maxX) / 2) * scale;
+    const vw = 216, vh = 148;
+    const scale = Math.min((vw - 44) / spanX, (vh - 30) / spanY);
+    const ox = vw / 2 - ((minX + maxX) / 2) * scale - 4;
     const oy = vh / 2 - ((minY + maxY) / 2) * scale + 2;
 
     const P = (x, y, z) => {
@@ -981,21 +1017,18 @@
 
     // Interior cavity + dividers when open/scoop/liftoff
     if (!isClosed) {
-      // Inner back-left & back-right cavity walls
-      els += `<polygon points="${P(0,0,0)} ${P(W,0,0)} ${P(W,0,H)} ${P(0,0,H)}" fill="#cbd5e1" stroke="#64748b" stroke-width="0.9"/>`;
-      els += `<polygon points="${P(0,0,0)} ${P(0,D,0)} ${P(0,D,H)} ${P(0,0,H)}" fill="#dbe2ea" stroke="#64748b" stroke-width="0.9"/>`;
-      // Inner floor
-      els += `<polygon points="${P(0,0,0)} ${P(W,0,0)} ${P(W,D,0)} ${P(0,D,0)}" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.7"/>`;
+      els += `<polygon points="${P(0,0,0)} ${P(W,0,0)} ${P(W,0,H)} ${P(0,0,H)}" fill="${pal.innerBack}" stroke="${pal.innerStroke}" stroke-width="0.9"/>`;
+      els += `<polygon points="${P(0,0,0)} ${P(0,D,0)} ${P(0,D,H)} ${P(0,0,H)}" fill="${pal.innerSide}" stroke="${pal.innerStroke}" stroke-width="0.9"/>`;
+      els += `<polygon points="${P(0,0,0)} ${P(W,0,0)} ${P(W,D,0)} ${P(0,D,0)}" fill="${pal.innerFloor}" stroke="${pal.innerStroke}" stroke-width="0.7"/>`;
 
-      // Internal dividers
       const dh = Math.min(H, spec.divH + spec.t);
       for (let i = 1; i <= spec.divX; i++) {
         const x = (W * i) / (spec.divX + 1);
-        els += `<polygon points="${P(x,0,0)} ${P(x,D,0)} ${P(x,D,dh)} ${P(x,0,dh)}" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="0.9"/>`;
+        els += `<polygon points="${P(x,0,0)} ${P(x,D,0)} ${P(x,D,dh)} ${P(x,0,dh)}" fill="${pal.divFill1}" stroke="${pal.accent}" stroke-width="1"/>`;
       }
       for (let j = 1; j <= spec.divY; j++) {
         const y = (D * j) / (spec.divY + 1);
-        els += `<polygon points="${P(0,y,0)} ${P(W,y,0)} ${P(W,y,dh)} ${P(0,y,dh)}" fill="rgba(37,99,235,0.22)" stroke="#2563eb" stroke-width="0.9"/>`;
+        els += `<polygon points="${P(0,y,0)} ${P(W,y,0)} ${P(W,y,dh)} ${P(0,y,dh)}" fill="${pal.divFill2}" stroke="${pal.accent}" stroke-width="1"/>`;
       }
     }
 
@@ -1010,46 +1043,43 @@
       const [p1x, p1y] = Pxy(W, D, H);
       const [b1x, b1y] = Pxy(W, D, 0);
       const [b0x, b0y] = Pxy(0, D, 0);
-      els += `<path d="M ${p0x.toFixed(1)} ${p0y.toFixed(1)} L ${pLx.toFixed(1)} ${pLy.toFixed(1)} Q ${pCx.toFixed(1)} ${pCy.toFixed(1)} ${pRx.toFixed(1)} ${pRy.toFixed(1)} L ${p1x.toFixed(1)} ${p1y.toFixed(1)} L ${b1x.toFixed(1)} ${b1y.toFixed(1)} L ${b0x.toFixed(1)} ${b0y.toFixed(1)} Z" fill="#e8edf5" stroke="#1e293b" stroke-width="1.25" stroke-linejoin="round"/>`;
+      els += `<path d="M ${p0x.toFixed(1)} ${p0y.toFixed(1)} L ${pLx.toFixed(1)} ${pLy.toFixed(1)} Q ${pCx.toFixed(1)} ${pCy.toFixed(1)} ${pRx.toFixed(1)} ${pRy.toFixed(1)} L ${p1x.toFixed(1)} ${p1y.toFixed(1)} L ${b1x.toFixed(1)} ${b1y.toFixed(1)} L ${b0x.toFixed(1)} ${b0y.toFixed(1)} Z" fill="${pal.frontFill}" stroke="${pal.stroke}" stroke-width="1.35" stroke-linejoin="round"/>`;
     } else {
-      els += `<polygon points="${P(0,D,0)} ${P(W,D,0)} ${P(W,D,H)} ${P(0,D,H)}" fill="#e8edf5" stroke="#1e293b" stroke-width="1.25" stroke-linejoin="round"/>`;
+      els += `<polygon points="${P(0,D,0)} ${P(W,D,0)} ${P(W,D,H)} ${P(0,D,H)}" fill="${pal.frontFill}" stroke="${pal.stroke}" stroke-width="1.35" stroke-linejoin="round"/>`;
     }
 
     // Right face (x = W, y = 0..D)
-    els += `<polygon points="${P(W,0,0)} ${P(W,D,0)} ${P(W,D,H)} ${P(W,0,H)}" fill="#d5dde8" stroke="#1e293b" stroke-width="1.25" stroke-linejoin="round"/>`;
+    els += `<polygon points="${P(W,0,0)} ${P(W,D,0)} ${P(W,D,H)} ${P(W,0,H)}" fill="${pal.rightFill}" stroke="${pal.stroke}" stroke-width="1.35" stroke-linejoin="round"/>`;
 
     // Closed top face
     if (isClosed) {
-      els += `<polygon points="${P(0,0,H)} ${P(W,0,H)} ${P(W,D,H)} ${P(0,D,H)}" fill="#f8fafc" stroke="#1e293b" stroke-width="1.25" stroke-linejoin="round"/>`;
-      // Dashed internal divider hint on closed top
+      els += `<polygon points="${P(0,0,H)} ${P(W,0,H)} ${P(W,D,H)} ${P(0,D,H)}" fill="${pal.topFill}" stroke="${pal.stroke}" stroke-width="1.35" stroke-linejoin="round"/>`;
       for (let i = 1; i <= spec.divX; i++) {
         const x = (W * i) / (spec.divX + 1);
         const [a, b] = Pxy(x, 0, H);
         const [c, d] = Pxy(x, D, H);
-        els += `<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="2.5 2"/>`;
+        els += `<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="${pal.accent}" stroke-width="0.95" stroke-dasharray="2.5 2"/>`;
       }
       for (let j = 1; j <= spec.divY; j++) {
         const y = (D * j) / (spec.divY + 1);
         const [a, b] = Pxy(0, y, H);
         const [c, d] = Pxy(W, y, H);
-        els += `<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="2.5 2"/>`;
+        els += `<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="${pal.accent}" stroke-width="0.95" stroke-dasharray="2.5 2"/>`;
       }
     }
 
     // Floating exploded Lift-Off Lid
     if (isLift) {
       const lz = H + liftGap;
-      const lt = Math.max(spec.t, 2.5);
-      // Drop-down alignment lines
+      const lt = Math.max(spec.t, 2.6);
       [[0, D], [W, D], [W, 0]].forEach(([cx, cy]) => {
         const [x1, y1] = Pxy(cx, cy, H + 2);
         const [x2, y2] = Pxy(cx, cy, lz - 2);
-        els += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#2563eb" stroke-width="0.8" stroke-dasharray="2 2" opacity="0.7"/>`;
+        els += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${pal.accent}" stroke-width="0.9" stroke-dasharray="2.2 2" opacity="0.75"/>`;
       });
-      // Lid slab
-      els += `<polygon points="${P(0,D,lz)} ${P(W,D,lz)} ${P(W,D,lz+lt)} ${P(0,D,lz+lt)}" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>`;
-      els += `<polygon points="${P(W,0,lz)} ${P(W,D,lz)} ${P(W,D,lz+lt)} ${P(W,0,lz+lt)}" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1"/>`;
-      els += `<polygon points="${P(0,0,lz+lt)} ${P(W,0,lz+lt)} ${P(W,D,lz+lt)} ${P(0,D,lz+lt)}" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.15"/>`;
+      els += `<polygon points="${P(0,D,lz)} ${P(W,D,lz)} ${P(W,D,lz+lt)} ${P(0,D,lz+lt)}" fill="${pal.lidFront}" stroke="${pal.lidStroke}" stroke-width="1.05"/>`;
+      els += `<polygon points="${P(W,0,lz)} ${P(W,D,lz)} ${P(W,D,lz+lt)} ${P(W,0,lz+lt)}" fill="${pal.lidRight}" stroke="${pal.lidStroke}" stroke-width="1.05"/>`;
+      els += `<polygon points="${P(0,0,lz+lt)} ${P(W,0,lz+lt)} ${P(W,D,lz+lt)} ${P(0,D,lz+lt)}" fill="${pal.lidTop}" stroke="${pal.lidStroke}" stroke-width="1.2"/>`;
     }
 
     // Dimension labels (W, D, H)
@@ -1061,11 +1091,11 @@
     const vD = spec.unit === 'in' ? (spec.outerD / 25.4).toFixed(1) : spec.outerD;
     const vH = spec.unit === 'in' ? (spec.outerH / 25.4).toFixed(1) : spec.outerH;
 
-    els += `<text x="${(wx - 4).toFixed(1)}" y="${(wy + 12).toFixed(1)}" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#2563eb" text-anchor="middle">W ${vW}${u}</text>`;
-    els += `<text x="${(dx + 10).toFixed(1)}" y="${(dy + 11).toFixed(1)}" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#475569" text-anchor="start">D ${vD}${u}</text>`;
-    els += `<text x="${(hx + 8).toFixed(1)}" y="${(hy + 3).toFixed(1)}" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#475569" text-anchor="start">H ${vH}${u}</text>`;
+    els += `<text x="${(wx - 4).toFixed(1)}" y="${(wy + 13).toFixed(1)}" font-family="Inter,sans-serif" font-size="9.5" font-weight="700" fill="${pal.accent}" text-anchor="middle">W ${vW}${u}</text>`;
+    els += `<text x="${(dx + 10).toFixed(1)}" y="${(dy + 11).toFixed(1)}" font-family="Inter,sans-serif" font-size="9.5" font-weight="700" fill="${pal.dimTxt}" text-anchor="start">D ${vD}${u}</text>`;
+    els += `<text x="${(hx + 8).toFixed(1)}" y="${(hy + 3).toFixed(1)}" font-family="Inter,sans-serif" font-size="9.5" font-weight="700" fill="${pal.dimTxt}" text-anchor="start">H ${vH}${u}</text>`;
 
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" width="${vw}" height="${vh}">${els}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">${els}</svg>`;
   }
 
   MB.engine = {
