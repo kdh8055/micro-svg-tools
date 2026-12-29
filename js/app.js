@@ -1,0 +1,558 @@
+/* ==========================================================================
+   Micro Studio — 1호기 Laser Cut Box SVG Generator
+   App State, Control Wiring, Live Preview, 3D Isometric Card & JSON Save/Load
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const { CONSTANTS, DEFAULT_STATE, PRESETS, THICKNESS_PRESETS, KERF_PRESETS, I18N } = window.MB;
+  const { buildBlueprint, serializeBlueprintSvg, buildIsometricSvg } = window.MB.engine;
+  const exporter = window.MB.exporter;
+
+  const MM_PER_IN = CONSTANTS.MM_PER_IN;
+  const PX_PER_MM = 3.2; // Base screen preview scale (100% = crisp blueprint reading scale)
+
+  let state = loadState();
+  let currentBp = null;
+  let activePresetId = 'standard';
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(CONSTANTS.STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return Object.assign({}, DEFAULT_STATE, parsed);
+      }
+    } catch (_) {}
+    return Object.assign({}, DEFAULT_STATE);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(CONSTANTS.STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function toDisplayVal(mmVal, decimals) {
+    if (state.unit === 'in') {
+      const v = mmVal / MM_PER_IN;
+      return Number(v.toFixed(decimals !== undefined ? decimals : 2)).toString();
+    }
+    return Number(mmVal.toFixed(decimals !== undefined ? decimals : 1)).toString();
+  }
+
+  function fromDisplayVal(dispVal) {
+    const n = parseFloat(dispVal);
+    if (!Number.isFinite(n)) return 0;
+    return state.unit === 'in' ? n * MM_PER_IN : n;
+  }
+
+  /* ---------- Build Dynamic Chip Grids ---------- */
+  function buildPresetChips() {
+    const wrap = document.getElementById('presetChips');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    PRESETS.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip preset-chip' + (p.id === activePresetId ? ' active' : '');
+      btn.dataset.preset = p.id;
+      btn.innerHTML = `<span class="p-title">${p.label}</span><span class="p-sub">${p.sub}</span>`;
+      btn.addEventListener('click', () => {
+        activePresetId = p.id;
+        state.w = p.w;
+        state.d = p.d;
+        state.h = p.h;
+        state.t = p.t;
+        state.fingerW = p.fw;
+        state.lidStyle = p.lidStyle;
+        state.divX = p.divX;
+        state.divY = p.divY;
+        syncAllControlsFromState();
+        updateAll();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function buildThicknessChips() {
+    const wrap = document.getElementById('thicknessChips');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    THICKNESS_PRESETS.forEach(tp => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.dataset.t = String(tp.val);
+      btn.textContent = tp.label;
+      btn.addEventListener('click', () => {
+        state.t = tp.val;
+        syncNumericInputs();
+        syncChipHighlights();
+        updateAll();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function buildKerfChips() {
+    const wrap = document.getElementById('kerfChips');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    KERF_PRESETS.forEach(kp => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.dataset.kerf = String(kp.val);
+      btn.textContent = kp.label;
+      btn.addEventListener('click', () => {
+        state.kerf = kp.val;
+        syncNumericInputs();
+        syncChipHighlights();
+        updateAll();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  /* ---------- Sync UI Controls <-> State ---------- */
+  function syncNumericInputs() {
+    const isIn = state.unit === 'in';
+    const unitTxt = isIn ? 'in' : 'mm';
+    document.querySelectorAll('.unit-dyn').forEach(el => { el.textContent = unitTxt; });
+
+    const setDimInput = (id, mmVal, stepMm, stepIn, minMm, maxMm) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.step = isIn ? String(stepIn) : String(stepMm);
+      el.min = isIn ? (minMm / MM_PER_IN).toFixed(2) : String(minMm);
+      el.max = isIn ? (maxMm / MM_PER_IN).toFixed(2) : String(maxMm);
+      el.value = toDisplayVal(mmVal, isIn ? 2 : (stepMm < 1 ? 2 : 1));
+    };
+
+    setDimInput('numW', state.w, 5, 0.25, 20, 600);
+    setDimInput('numD', state.d, 5, 0.25, 20, 600);
+    setDimInput('numH', state.h, 5, 0.25, 18, 600);
+    setDimInput('numT', state.t, 0.1, 0.01, 0.8, 15);
+    setDimInput('numFingerW', state.fingerW, 1, 0.05, 3, 80);
+    setDimInput('numSpacing', state.spacing, 1, 0.05, 2, 20);
+
+    // Kerf always displayed in mm for universal laser calibration clarity
+    const elKerf = document.getElementById('numKerf');
+    if (elKerf) elKerf.value = Number(state.kerf).toFixed(2);
+  }
+
+  function syncSegActive(segId, val) {
+    const seg = document.getElementById(segId);
+    if (!seg) return;
+    seg.querySelectorAll('button[data-val]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.val === String(val));
+    });
+  }
+
+  function syncChipHighlights() {
+    document.querySelectorAll('#presetChips .chip').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.preset === activePresetId);
+    });
+    document.querySelectorAll('#thicknessChips .chip').forEach(btn => {
+      btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.t) - state.t) < 0.015);
+    });
+    document.querySelectorAll('#kerfChips .chip').forEach(btn => {
+      btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.kerf) - state.kerf) < 0.004);
+    });
+    document.querySelectorAll('#lidGrid .lid-chip').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.val === state.lidStyle);
+    });
+  }
+
+  function syncAllControlsFromState() {
+    syncSegActive('segUnit', state.unit);
+    syncSegActive('segDimRef', state.dimRef);
+    syncSegActive('segDivX', state.divX);
+    syncSegActive('segDivY', state.divY);
+    syncSegActive('segPackMode', state.packMode);
+    syncSegActive('segStroke', state.strokeMm);
+
+    syncNumericInputs();
+    syncChipHighlights();
+
+    const setChk = (id, v) => {
+      const el = document.getElementById(id);
+      if (el) el.checked = Boolean(v);
+    };
+    setChk('chkLabels', state.showLabels);
+    setChk('chkCalib', state.showCalib);
+    setChk('chkSpecs', state.showSpecs);
+    setChk('chkKerfTest', state.showKerfTest);
+    setChk('chk3d', state.show3d);
+
+    if (window.MicroShell) window.MicroShell.syncSegments();
+  }
+
+  /* ---------- Render Preview & 3D Isometric Card ---------- */
+  function applyZoomToSheet() {
+    const sheet = document.querySelector('#canvasScroll .sheet-page');
+    if (!sheet || !currentBp) return;
+    const z = window.MicroShell ? window.MicroShell.state.zoom : 1;
+    const wPx = Math.round(currentBp.w * PX_PER_MM * z);
+    const hPx = Math.round(currentBp.h * PX_PER_MM * z);
+    sheet.style.width = `${wPx}px`;
+    sheet.style.height = `${hPx}px`;
+  }
+
+  function updateToolbarMeta(bp) {
+    const info = document.getElementById('pageInfo');
+    const bedBadge = document.getElementById('bedBadge');
+    const s = bp.spec;
+    const l = bp.layout;
+    const sheetDim = s.unit === 'in'
+      ? `${(bp.w / MM_PER_IN).toFixed(1)}×${(bp.h / MM_PER_IN).toFixed(1)}"`
+      : `${Math.round(bp.w)}×${Math.round(bp.h)}mm`;
+    const cutLenStr = s.unit === 'in'
+      ? `${(l.totalCutMm / 304.8).toFixed(1)}ft`
+      : `${(l.totalCutMm / 1000).toFixed(1)}m`;
+
+    if (info) {
+      info.textContent = `${sheetDim} · ${l.partCount} parts · ${cutLenStr}`;
+    }
+    if (bedBadge) {
+      bedBadge.textContent = l.bedFit;
+    }
+
+    // Warnings (clamped thickness / dividers)
+    const warnBar = document.getElementById('warnBar');
+    const warnMsg = document.getElementById('warnMsg');
+    if (warnBar && warnMsg) {
+      if (s.clampedThin) {
+        warnMsg.textContent = window.MicroShell.t('warnThin');
+        warnBar.classList.add('show');
+      } else if (s.clampedDiv) {
+        warnMsg.textContent = window.MicroShell.t('warnDiv');
+        warnBar.classList.add('show');
+      } else {
+        warnBar.classList.remove('show');
+      }
+    }
+  }
+
+  function update3dCard(bp) {
+    const card = document.getElementById('isoFloatCard');
+    const body = document.getElementById('isoFloatBody');
+    const badge = document.getElementById('isoDimBadge');
+    if (!card || !body) return;
+
+    if (!state.show3d) {
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden');
+    body.innerHTML = buildIsometricSvg(bp.spec);
+    if (badge) {
+      const s = bp.spec;
+      badge.textContent = s.unit === 'in'
+        ? `${(s.outerW / MM_PER_IN).toFixed(1)}×${(s.outerD / MM_PER_IN).toFixed(1)}×${(s.outerH / MM_PER_IN).toFixed(1)}"`
+        : `${s.outerW}×${s.outerD}×${s.outerH}mm`;
+    }
+  }
+
+  function updateDownloadBanner(bp) {
+    const banner = document.getElementById('dlScopeBanner');
+    if (!banner || !bp) return;
+    const s = bp.spec;
+    const l = bp.layout;
+    banner.textContent = `Outer ${s.outerW}×${s.outerD}×${s.outerH} mm · T=${s.t}mm · Kerf=${s.kerf.toFixed(2)}mm · Sheet ${Math.round(bp.w)}×${Math.round(bp.h)}mm (${l.partCount} parts)`;
+  }
+
+  function updateAll() {
+    saveState();
+    currentBp = buildBlueprint(state);
+
+    const scroller = document.getElementById('canvasScroll');
+    if (scroller) {
+      let sheet = scroller.querySelector('.sheet-page');
+      if (!sheet) {
+        sheet = document.createElement('div');
+        sheet.className = 'sheet-page blueprint-sheet';
+        scroller.innerHTML = '';
+        scroller.appendChild(sheet);
+      }
+      sheet.innerHTML = serializeBlueprintSvg(currentBp, { forPreview: true, xmlDecl: false });
+    }
+
+    updateToolbarMeta(currentBp);
+    update3dCard(currentBp);
+    updateDownloadBanner(currentBp);
+
+    if (window.MicroShell) {
+      window.MicroShell.refreshPages();
+    }
+    applyZoomToSheet();
+  }
+
+  /* ---------- Event Wiring ---------- */
+  function bindSeg(segId, onPick) {
+    const seg = document.getElementById(segId);
+    if (!seg) return;
+    seg.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-val]');
+      if (!btn) return;
+      seg.querySelectorAll('button[data-val]').forEach(b => b.classList.toggle('active', b === btn));
+      onPick(btn.dataset.val);
+    });
+  }
+
+  function wireControls() {
+    // Segmented controls
+    bindSeg('segUnit', val => {
+      if (state.unit === val) return;
+      state.unit = val;
+      syncNumericInputs();
+      updateAll();
+    });
+    bindSeg('segDimRef', val => {
+      state.dimRef = val;
+      updateAll();
+    });
+    bindSeg('segDivX', val => {
+      activePresetId = '';
+      state.divX = Number(val);
+      syncChipHighlights();
+      updateAll();
+    });
+    bindSeg('segDivY', val => {
+      activePresetId = '';
+      state.divY = Number(val);
+      syncChipHighlights();
+      updateAll();
+    });
+    bindSeg('segPackMode', val => {
+      state.packMode = val;
+      updateAll();
+    });
+    bindSeg('segStroke', val => {
+      state.strokeMm = Number(val);
+      updateAll();
+    });
+
+    // Lid grid
+    const lidGrid = document.getElementById('lidGrid');
+    if (lidGrid) {
+      lidGrid.addEventListener('click', e => {
+        const btn = e.target.closest('.lid-chip[data-val]');
+        if (!btn) return;
+        activePresetId = '';
+        state.lidStyle = btn.dataset.val;
+        syncChipHighlights();
+        updateAll();
+      });
+    }
+
+    // Numeric inputs
+    const bindDim = (id, key, minMm, maxMm) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        const mm = fromDisplayVal(el.value);
+        if (mm > 0) {
+          activePresetId = '';
+          state[key] = Math.max(minMm, Math.min(maxMm, mm));
+          syncChipHighlights();
+          updateAll();
+        }
+      });
+    };
+    bindDim('numW', 'w', 20, 600);
+    bindDim('numD', 'd', 20, 600);
+    bindDim('numH', 'h', 18, 600);
+    bindDim('numT', 't', 0.8, 15);
+    bindDim('numFingerW', 'fingerW', 3, 80);
+    bindDim('numSpacing', 'spacing', 2, 20);
+
+    const elKerf = document.getElementById('numKerf');
+    if (elKerf) {
+      elKerf.addEventListener('input', () => {
+        const v = parseFloat(elKerf.value);
+        if (Number.isFinite(v)) {
+          state.kerf = Math.max(0, Math.min(0.45, v));
+          syncChipHighlights();
+          updateAll();
+        }
+      });
+    }
+
+    // Checkboxes
+    const bindChk = (id, key) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('change', () => {
+        state[key] = el.checked;
+        updateAll();
+      });
+    };
+    bindChk('chkLabels', 'showLabels');
+    bindChk('chkCalib', 'showCalib');
+    bindChk('chkSpecs', 'showSpecs');
+    bindChk('chkKerfTest', 'showKerfTest');
+    bindChk('chk3d', 'show3d');
+
+    const btnIsoMin = document.getElementById('btnIsoMin');
+    const isoCard = document.getElementById('isoFloatCard');
+    if (btnIsoMin && isoCard) {
+      btnIsoMin.addEventListener('click', () => {
+        const min = isoCard.classList.toggle('minimized');
+        btnIsoMin.textContent = min ? '+' : '−';
+      });
+    }
+
+    // Toolbar: Reset / Save / Load / Download
+    const btnReset = document.getElementById('btnReset');
+    if (btnReset) {
+      btnReset.addEventListener('click', async () => {
+        const ok = await window.MicroShell.confirm({
+          title: window.MicroShell.t('confirmResetTitle'),
+          message: window.MicroShell.t('confirmResetMsg'),
+          okLabel: window.MicroShell.t('confirmOk'),
+          cancelLabel: window.MicroShell.t('confirmCancel')
+        });
+        if (!ok) return;
+        state = Object.assign({}, DEFAULT_STATE);
+        activePresetId = 'standard';
+        syncAllControlsFromState();
+        updateAll();
+        window.MicroShell.toast(window.MicroShell.t('toastReset'));
+      });
+    }
+
+    const btnSave = document.getElementById('btnSaveJson');
+    if (btnSave) {
+      btnSave.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        exporter.downloadBlob(blob, `MicroStudio_LaserBox_${Math.round(state.w)}x${Math.round(state.d)}x${Math.round(state.h)}.json`);
+        window.MicroShell.toast(window.MicroShell.t('toastSaved'));
+      });
+    }
+
+    const btnLoad = document.getElementById('btnLoadJson');
+    const fileInput = document.getElementById('fileLoadJson');
+    if (btnLoad && fileInput) {
+      btnLoad.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (typeof parsed !== 'object' || !parsed) throw new Error('bad');
+            state = Object.assign({}, DEFAULT_STATE, parsed);
+            activePresetId = '';
+            syncAllControlsFromState();
+            updateAll();
+            window.MicroShell.toast(window.MicroShell.t('toastLoaded'));
+          } catch (_) {
+            window.MicroShell.toast(window.MicroShell.t('toastLoadErr'), true);
+          }
+          fileInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    const btnDlOpen = document.getElementById('btnOpenDownload');
+    if (btnDlOpen) {
+      btnDlOpen.addEventListener('click', () => {
+        updateDownloadBanner(currentBp);
+        window.MicroShell.openModal('downloadModal');
+      });
+    }
+
+    // 4-Format Download Buttons
+    const setStatus = (id, msg) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = msg ? 'block' : 'none';
+    };
+
+    const btnPdf = document.getElementById('btnDlPdf');
+    if (btnPdf) {
+      btnPdf.addEventListener('click', async () => {
+        try {
+          btnPdf.disabled = true;
+          await exporter.exportPdf(currentBp, m => setStatus('pdfStatus', m));
+          setStatus('pdfStatus', '');
+          window.MicroShell.toast(window.MicroShell.t('toastDlOk'));
+        } catch (err) {
+          setStatus('pdfStatus', err.message || 'PDF export failed');
+        } finally {
+          btnPdf.disabled = false;
+        }
+      });
+    }
+
+    const btnJpg = document.getElementById('btnDlJpg');
+    if (btnJpg) {
+      btnJpg.addEventListener('click', async () => {
+        try {
+          btnJpg.disabled = true;
+          await exporter.exportJpg(currentBp, m => setStatus('jpgStatus', m));
+          setStatus('jpgStatus', '');
+          window.MicroShell.toast(window.MicroShell.t('toastDlOk'));
+        } catch (err) {
+          setStatus('jpgStatus', err.message || 'JPG export failed');
+        } finally {
+          btnJpg.disabled = false;
+        }
+      });
+    }
+
+    const btnSvgEdit = document.getElementById('btnSvgEditable');
+    if (btnSvgEdit) {
+      btnSvgEdit.addEventListener('click', () => {
+        exporter.exportEditableSvg(currentBp);
+        window.MicroShell.toast(window.MicroShell.t('toastDlOk'));
+      });
+    }
+
+    const btnSvgOut = document.getElementById('btnSvgOutline');
+    if (btnSvgOut) {
+      btnSvgOut.addEventListener('click', async () => {
+        try {
+          btnSvgOut.disabled = true;
+          await exporter.exportOutlineSvg(currentBp, m => setStatus('svgOutlineStatus', m));
+          setStatus('svgOutlineStatus', '');
+          window.MicroShell.toast(window.MicroShell.t('toastDlOk'));
+        } catch (err) {
+          setStatus('svgOutlineStatus', err.message || 'Outline SVG export failed');
+        } finally {
+          btnSvgOut.disabled = false;
+        }
+      });
+    }
+  }
+
+  /* ---------- Init ---------- */
+  document.addEventListener('DOMContentLoaded', () => {
+    buildPresetChips();
+    buildThicknessChips();
+    buildKerfChips();
+    wireControls();
+
+    window.MicroShell.init({
+      i18n: I18N,
+      showPcBannerOnMobile: false,
+      getContentSize: () => {
+        if (!currentBp) return { width: 800, height: 560 };
+        return { width: currentBp.w * PX_PER_MM, height: currentBp.h * PX_PER_MM };
+      },
+      onZoomChange: () => applyZoomToSheet(),
+      onLangChange: () => {
+        if (currentBp) updateToolbarMeta(currentBp);
+      },
+      onPreviewOpen: () => applyZoomToSheet()
+    });
+
+    syncAllControlsFromState();
+    updateAll();
+  });
+})();

@@ -1,0 +1,285 @@
+/* ==========================================================================
+   Micro Studio — 1호기 Laser Cut Box SVG Generator
+   Tool-specific styles (layered on top of css/micro-core.css)
+   ========================================================================== */
+
+/* Preset chips with compact 2-line label + dim subtext */
+.preset-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 6px 4px;
+  min-height: 40px;
+}
+.preset-chip .p-title {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.preset-chip .p-sub {
+  font-size: 9.5px;
+  font-weight: 500;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 3-column W / D / H grid (unit shown in section header so inputs stay roomy) */
+.dim-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.dim-grid-3 .num-stepper {
+  gap: 2px;
+}
+.dim-grid-3 .num-input-wrap input[type="number"] {
+  padding: 0 5px;
+  font-size: 12.5px;
+  text-align: center;
+}
+.dim-grid-3 .step-btn {
+  width: 22px;
+  min-width: 22px;
+  font-size: 13px;
+}
+
+/* Lid Style 2x2 visual chip grid */
+.lid-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.lid-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-input);
+  color: var(--text-sub);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+  min-height: 36px;
+}
+.lid-chip:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.lid-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.lid-chip svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  opacity: 0.88;
+}
+
+/* Thickness & Kerf quick chip rows */
+.mini-chips {
+  margin-bottom: 6px;
+}
+.mini-chips .chip {
+  padding: 4px 3px;
+  font-size: 10.5px;
+  min-height: 27px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Warning / Clamp info bar */
+.box-warn-bar {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  color: var(--amber);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.box-warn-bar.show {
+  display: flex;
+}
+
+/* Workspace positioning (desktop only — never override mobile fixed preview sheet!) */
+@media (min-width: 961px) {
+  .workspace {
+    position: relative;
+  }
+}
+
+.sheet-page.blueprint-sheet {
+  background: #ffffff;
+  border-radius: 3px;
+  box-shadow: var(--sheet-shadow);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.sheet-page.blueprint-sheet svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Floating 3D Isometric Preview Card (Screen-only, never exported) */
+.iso-float-card {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 196px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  z-index: 15;
+  overflow: hidden;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.iso-float-card.hidden {
+  display: none;
+}
+.iso-float-card.minimized {
+  width: auto;
+}
+.iso-float-card.minimized .iso-float-body {
+  display: none;
+}
+.iso-float-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px 5px 10px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+  letter-spacing: 0.02em;
+}
+.iso-float-card.minimized .iso-float-head {
+  border-bottom: 0;
+}
+.iso-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.iso-float-head .iso-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+.iso-min-btn {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface-input);
+  color: var(--text-sub);
+  font-size: 12px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.iso-min-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.iso-float-body {
+  background: #ffffff;
+  padding: 4px 6px 2px;
+  display: grid;
+  place-items: center;
+}
+.iso-float-body svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Blueprint Stats Pill in Toolbar Center */
+.bed-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  border: 1px solid var(--blue-border);
+  color: var(--blue);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Laser Layer Legend Strip under Specs */
+.layer-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 10.5px;
+  color: var(--text-sub);
+  font-weight: 600;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.legend-dot {
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.legend-dot.cut { background: #ff0000; }
+.legend-dot.engrave { background: #0055ff; }
+
+/* Mobile adjustments for 3D floating card & 3-col dim grid */
+@media (max-width: 960px) {
+  .iso-float-card {
+    right: 12px;
+    bottom: 72px;
+    width: 152px;
+  }
+  .iso-float-head .iso-badge,
+  .bed-badge {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .dim-grid-3 {
+    gap: 5px;
+  }
+  .dim-grid-3 .step-btn {
+    width: 20px;
+    min-width: 20px;
+  }
+}
