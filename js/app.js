@@ -58,9 +58,8 @@
     PRESETS.forEach(p => {
       const opt = document.createElement('option');
       opt.value = p.id;
-      const lidName = window.MicroShell ? window.MicroShell.t(LID_KEYS[p.lidStyle]) : p.lidStyle;
-      const divTxt = (p.divX || p.divY) ? ` · ${p.divX + 1}×${p.divY + 1}` : '';
-      opt.textContent = `${p.label} — ${p.sub}mm (${lidName}${divTxt})`;
+      // Concise 1-line format so iOS Safari native select popover never wraps into 3 lines
+      opt.textContent = `${p.label} (${p.sub})`;
       sel.appendChild(opt);
     });
 
@@ -127,9 +126,9 @@
       el.value = toDisplayVal(mmVal, isIn ? 2 : (stepMm < 1 ? 2 : 1));
     };
 
-    setDimInput('numW', state.w, 5, 0.25, 20, 600);
-    setDimInput('numD', state.d, 5, 0.25, 20, 600);
-    setDimInput('numH', state.h, 5, 0.25, 18, 600);
+    setDimInput('numW', state.w, 1, 0.1, 20, 600);
+    setDimInput('numD', state.d, 1, 0.1, 20, 600);
+    setDimInput('numH', state.h, 1, 0.1, 18, 600);
     setDimInput('numT', state.t, 0.1, 0.01, 0.8, 15);
     setDimInput('numFingerW', state.fingerW, 1, 0.05, 3, 80);
     setDimInput('numSpacing', state.spacing, 1, 0.05, 2, 20);

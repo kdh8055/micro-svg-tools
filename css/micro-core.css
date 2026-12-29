@@ -157,6 +157,8 @@ html, body {
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
@@ -1357,15 +1359,18 @@ input[type="range"] {
 
 /* Scrollable Preview Canvas
    - Single-page Fit: overflow hidden (ZERO scrollbar!)
-   - Multi-page or zoomed: overflow auto + scrollbar-gutter: stable */
+   - Multi-page or zoomed: align-items flex-start + sheet margin:auto prevents
+     negative-left flexbox scroll clipping on both PC and mobile! */
 .canvas-scroll {
   flex: 1;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
   scrollbar-gutter: stable;
   padding: 20px 18px 24px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 22px;
   position: relative;
   min-height: 0;
@@ -1383,8 +1388,13 @@ input[type="range"] {
   background: #ffffff;
   box-shadow: var(--sheet-shadow);
   flex-shrink: 0;
+  margin-left: auto;
+  margin-right: auto;
   line-height: 0;
   scroll-margin-top: 20px;
+}
+.canvas-scroll.is-fit-single .sheet-page {
+  margin: auto;
 }
 .sheet-page svg {
   display: block;
@@ -1401,7 +1411,7 @@ input[type="range"] {
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: max(12px, env(safe-area-inset-top, 12px)) max(12px, env(safe-area-inset-right, 12px)) max(12px, env(safe-area-inset-bottom, 12px)) max(12px, env(safe-area-inset-left, 12px));
   z-index: 200;
 }
 
@@ -1412,9 +1422,9 @@ input[type="range"] {
 .modal {
   width: 100%;
   max-width: 520px;
-  max-height: 88vh;
-  max-height: 88dvh;
-  overflow-y: auto;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow: hidden;
   background: var(--surface);
   color: var(--text);
   border-radius: 14px;
@@ -1429,14 +1439,13 @@ input[type="range"] {
 }
 
 .modal-head {
-  padding: 14px 18px;
+  padding: 13px 16px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  position: sticky;
-  top: 0;
+  flex-shrink: 0;
   background: var(--surface);
   z-index: 2;
 }
@@ -1465,10 +1474,14 @@ input[type="range"] {
 }
 
 .modal-body {
-  padding: 15px 18px 18px;
+  padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
   gap: 11px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .scope-banner {

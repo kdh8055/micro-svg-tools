@@ -152,9 +152,9 @@
   align-items: stretch;
   flex: 1;
   min-width: 0;
-  height: 32px;
+  min-height: 32px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--surface-input);
   overflow: hidden;
   transition: border-color 0.14s, box-shadow 0.14s;
@@ -193,19 +193,23 @@
   color: var(--text-sub);
   flex-shrink: 0;
 }
-.dim-prefix-wrap input[type="number"] {
+.dim-prefix-wrap input[type="number"],
+.dim-prefix-wrap input[type="number"]:focus {
   flex: 1;
   min-width: 0;
-  border: 0;
-  background: transparent;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
   color: var(--text);
   font-size: 13px;
   font-weight: 700;
   text-align: right;
-  padding: 0 5px 0 8px;
-  outline: none;
+  padding: 6px 5px 6px 8px;
   font-variant-numeric: tabular-nums;
   -moz-appearance: textfield;
+  appearance: textfield;
 }
 .dim-prefix-wrap input[type="number"]::-webkit-inner-spin-button,
 .dim-prefix-wrap input[type="number"]::-webkit-outer-spin-button {
@@ -411,6 +415,9 @@
 
 /* Mobile Adjustments */
 @media (max-width: 960px) {
+  .dim-prefix-wrap {
+    min-height: 36px;
+  }
   .iso-dock-body {
     grid-template-columns: 146px minmax(0, 1fr);
     padding: 2px 12px 9px;
