@@ -12,20 +12,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
 
-  <!-- Micro Studio UI v2.1 Core + Tool Styles -->
-  <link rel="stylesheet" href="css/micro-core.css" />
-  <link rel="stylesheet" href="css/tool.css" />
+  <!-- Micro Studio UI v2.2 Core + Tool Styles (cache-busted) -->
+  <link rel="stylesheet" href="css/micro-core.css?v=2.2" />
+  <link rel="stylesheet" href="css/tool.css?v=2.2" />
 
   <!-- Export Libraries: jsPDF, opentype.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js" defer></script>
 
-  <!-- App Scripts (ordered) -->
-  <script src="js/micro-shell.js" defer></script>
-  <script src="js/data.js" defer></script>
-  <script src="js/engine.js" defer></script>
-  <script src="js/export.js" defer></script>
-  <script src="js/app.js" defer></script>
+  <!-- App Scripts (ordered, cache-busted) -->
+  <script src="js/micro-shell.js?v=2.2" defer></script>
+  <script src="js/data.js?v=2.2" defer></script>
+  <script src="js/engine.js?v=2.2" defer></script>
+  <script src="js/export.js?v=2.2" defer></script>
+  <script src="js/app.js?v=2.2" defer></script>
 </head>
 <body>
   <div class="app" id="appRoot" data-ui-mode="basic">
@@ -81,17 +81,33 @@
         </div>
       </div>
 
-      <!-- 3. Chrome / Folder-Flap Mode Tabs -->
+      <!-- 3. Docked Live 3D Assembly Preview Strip (Right above Mode Tabs!) -->
+      <div class="iso-dock" id="isoDock">
+        <div class="iso-dock-thumb" id="isoDockThumb"></div>
+        <div class="iso-dock-meta">
+          <div class="iso-dock-head">
+            <span class="iso-dock-label" data-i18n="isoTitle">3D Assembly Preview</span>
+          </div>
+          <div class="iso-dock-dims" id="isoDockDims">120 × 80 × 60 mm</div>
+          <div class="iso-dock-specs" id="isoDockSpecs">Outside · T 3mm · K 0.10mm</div>
+          <div class="iso-dock-pills">
+            <span class="iso-mini-pill" id="isoPillLid">Closed 6-Panel</span>
+            <span class="iso-mini-pill neutral" id="isoPillParts">6 Parts</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Chrome / Folder-Flap Mode Tabs -->
       <div class="mode-tabs" id="modeTabs" role="tablist">
         <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-val="basic" data-i18n="modeBasic">Basic Mode</button>
         <button type="button" class="mode-tab" role="tab" aria-selected="false" data-val="detail" data-i18n="modeDetail">Detail Mode</button>
       </div>
 
-      <!-- 4. Scrollable Controls -->
+      <!-- 5. Scrollable Controls -->
       <div class="controls">
-        <!-- Safety Warning Bar -->
-        <div class="box-warn-bar" id="warnBar">
-          <span>⚠</span>
+        <!-- Localized Amber/Orange Safety Warning Bar (hidden when no clamp) -->
+        <div class="box-warn-bar" id="warnBar" hidden>
+          <span class="box-warn-icon" aria-hidden="true">⚠</span>
           <span id="warnMsg"></span>
         </div>
 
@@ -100,7 +116,7 @@
           <div class="section-head">
             <span class="section-label" data-i18n="sec1">1. Quick Presets &amp; Unit</span>
           </div>
-          <div class="chip-grid cols-4" id="presetChips"></div>
+          <div class="chip-grid cols-2" id="presetChips"></div>
           <div class="row">
             <div class="field">
               <label data-i18n="lblUnit">Unit</label>
@@ -123,38 +139,34 @@
         <section class="section">
           <div class="section-head">
             <span class="section-label" data-i18n="sec2">2. Box Dimensions</span>
-            <span class="hint tabular">Unit: <strong class="unit-dyn">mm</strong></span>
           </div>
-          <div class="dim-grid-3">
-            <div class="field">
-              <label for="numW" data-i18n="lblWidth">Width (X)</label>
-              <div class="num-stepper">
-                <div class="num-input-wrap">
-                  <input type="number" id="numW" min="20" max="600" step="5" value="120" />
-                </div>
-                <button type="button" class="step-btn" data-step="-1" aria-label="Decrease Width">−</button>
-                <button type="button" class="step-btn" data-step="1" aria-label="Increase Width">+</button>
-              </div>
+          <div class="dim-stack">
+            <div class="num-stepper">
+              <label class="dim-prefix-wrap" for="numW">
+                <span class="dim-prefix"><span class="dim-axis">X</span><span data-i18n="lblWidth">Width</span></span>
+                <input type="number" id="numW" min="20" max="600" step="5" value="120" />
+                <span class="num-unit unit-dyn">mm</span>
+              </label>
+              <button type="button" class="step-btn" data-step="-1" aria-label="Decrease Width">−</button>
+              <button type="button" class="step-btn" data-step="1" aria-label="Increase Width">+</button>
             </div>
-            <div class="field">
-              <label for="numD" data-i18n="lblDepth">Depth (Y)</label>
-              <div class="num-stepper">
-                <div class="num-input-wrap">
-                  <input type="number" id="numD" min="20" max="600" step="5" value="80" />
-                </div>
-                <button type="button" class="step-btn" data-step="-1" aria-label="Decrease Depth">−</button>
-                <button type="button" class="step-btn" data-step="1" aria-label="Increase Depth">+</button>
-              </div>
+            <div class="num-stepper">
+              <label class="dim-prefix-wrap" for="numD">
+                <span class="dim-prefix"><span class="dim-axis">Y</span><span data-i18n="lblDepth">Depth</span></span>
+                <input type="number" id="numD" min="20" max="600" step="5" value="80" />
+                <span class="num-unit unit-dyn">mm</span>
+              </label>
+              <button type="button" class="step-btn" data-step="-1" aria-label="Decrease Depth">−</button>
+              <button type="button" class="step-btn" data-step="1" aria-label="Increase Depth">+</button>
             </div>
-            <div class="field">
-              <label for="numH" data-i18n="lblHeight">Height (Z)</label>
-              <div class="num-stepper">
-                <div class="num-input-wrap">
-                  <input type="number" id="numH" min="18" max="600" step="5" value="60" />
-                </div>
-                <button type="button" class="step-btn" data-step="-1" aria-label="Decrease Height">−</button>
-                <button type="button" class="step-btn" data-step="1" aria-label="Increase Height">+</button>
-              </div>
+            <div class="num-stepper">
+              <label class="dim-prefix-wrap" for="numH">
+                <span class="dim-prefix"><span class="dim-axis">Z</span><span data-i18n="lblHeight">Height</span></span>
+                <input type="number" id="numH" min="18" max="600" step="5" value="60" />
+                <span class="num-unit unit-dyn">mm</span>
+              </label>
+              <button type="button" class="step-btn" data-step="-1" aria-label="Decrease Height">−</button>
+              <button type="button" class="step-btn" data-step="1" aria-label="Increase Height">+</button>
             </div>
           </div>
 
@@ -173,27 +185,49 @@
           </div>
         </section>
 
-        <!-- 3. LID STYLE & DIVIDERS -->
+        <!-- 3. LID STYLE & DIVIDERS (4 Uniform 20x20 Isometric Icons + Active Check Badge) -->
         <section class="section">
           <div class="section-head">
             <span class="section-label" data-i18n="sec3">3. Lid Style &amp; Dividers</span>
           </div>
           <div class="lid-grid" id="lidGrid">
-            <button type="button" class="lid-chip active" data-val="closed">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><polygon points="10,2 18,6 10,10 2,6"/><path d="M2 6v8l8 4 8-4V6M10 10v8"/></svg>
+            <button type="button" class="lid-chip active" data-val="closed" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12,3 20,7.2 12,11.4 4,7.2"/>
+                <path d="M4 7.2v9.4L12 21l8-4.4V7.2"/>
+                <path d="M12 11.4V21"/>
+              </svg>
               <span data-i18n="lidClosed">Closed 6-Panel</span>
+              <span class="lid-check" aria-hidden="true">✓</span>
             </button>
-            <button type="button" class="lid-chip" data-val="open">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 7l8-4 8 4v8l-8 4-8-4V7Z"/><path d="M2 7l8 4 8-4M10 11v8" opacity="0.85"/><path d="M10 3v8" stroke-dasharray="2 2" opacity="0.5"/></svg>
+            <button type="button" class="lid-chip" data-val="open" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12,3 20,7.2 12,11.4 4,7.2" stroke-dasharray="2.5 2"/>
+                <path d="M4 7.2v9.4L12 21l8-4.4V7.2"/>
+                <path d="M12 11.4V21"/>
+                <path d="M12 3v8.4" opacity="0.45"/>
+              </svg>
               <span data-i18n="lidOpen">Open Top</span>
+              <span class="lid-check" aria-hidden="true">✓</span>
             </button>
-            <button type="button" class="lid-chip" data-val="scoop">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 5h4c0 3 6 3 6 0h4v11H3V5Z"/></svg>
+            <button type="button" class="lid-chip" data-val="scoop" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7.2L12 3l8 4.2v9.4L12 21l-8-4.4V7.2Z"/>
+                <path d="M4 7.2l2.5 1.3c0.5 2.4 2.5 3.1 3.5 1.8L12 11.4l8-4.2"/>
+                <path d="M12 11.4V21"/>
+              </svg>
               <span data-i18n="lidScoop">Front Scoop</span>
+              <span class="lid-check" aria-hidden="true">✓</span>
             </button>
-            <button type="button" class="lid-chip" data-val="liftoff">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><polygon points="10,2 17,5 10,8 3,5"/><path d="M3 9v6l7 3 7-3V9M10 12v6M3 9l7 3 7-3"/></svg>
+            <button type="button" class="lid-chip" data-val="liftoff" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12,2.5 19.5,6.2 12,9.8 4.5,6.2"/>
+                <path d="M4.5 10.6v6.2L12 21l7.5-4.2v-6.2"/>
+                <path d="M4.5 10.6L12 14.4l7.5-3.8"/>
+                <path d="M12 14.4V21"/>
+              </svg>
               <span data-i18n="lidLiftoff">Lift-Off Lid</span>
+              <span class="lid-check" aria-hidden="true">✓</span>
             </button>
           </div>
 
@@ -319,8 +353,8 @@
           </div>
 
           <div class="layer-legend">
-            <span class="legend-item"><span class="legend-dot cut"></span>#FF0000 Cut</span>
-            <span class="legend-item"><span class="legend-dot engrave"></span>#0055FF Engrave / Guide</span>
+            <span class="legend-item"><span class="legend-swatch cut"></span><span data-i18n="legendCut">Cut (#FF0000)</span></span>
+            <span class="legend-item"><span class="legend-swatch engrave"></span><span data-i18n="legendEngrave">Engrave / Guide (#0055FF)</span></span>
           </div>
         </section>
 
@@ -367,8 +401,8 @@
         </div>
 
         <div class="toolbar-center">
-          <span class="page-info" id="pageInfo">280×190 mm · 6 parts</span>
-          <span class="bed-badge" id="bedBadge">300×200mm (12×8")</span>
+          <span class="page-info" id="pageInfo">268×244mm · 6 parts · 2.5m</span>
+          <span class="bed-badge" id="bedBadge">xTool 400×400mm</span>
         </div>
 
         <div class="toolbar-right">
@@ -388,18 +422,6 @@
       </div>
 
       <div class="canvas-scroll" id="canvasScroll"></div>
-
-      <!-- Floating Live 3D Isometric Preview Card (Screen-Only) -->
-      <div class="iso-float-card" id="isoFloatCard">
-        <div class="iso-float-head">
-          <span data-i18n="isoTitle">3D Preview</span>
-          <span class="iso-head-right">
-            <span class="iso-badge" id="isoDimBadge">120×80×60mm</span>
-            <button type="button" class="iso-min-btn" id="btnIsoMin" title="Collapse / Expand 3D Preview">−</button>
-          </span>
-        </div>
-        <div class="iso-float-body" id="isoFloatBody"></div>
-      </div>
 
       <!-- Mobile Bottom Action Bar -->
       <div class="mobile-preview-footer">

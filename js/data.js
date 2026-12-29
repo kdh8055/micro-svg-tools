@@ -105,9 +105,9 @@
       optInside: 'Inside',
 
       sec2: '2. Box Dimensions',
-      lblWidth: 'Width (X)',
-      lblDepth: 'Depth (Y)',
-      lblHeight: 'Height (Z)',
+      lblWidth: 'Width',
+      lblDepth: 'Depth',
+      lblHeight: 'Height',
       lblThickness: 'Material Thickness (Caliper)',
       thicknessHint: 'Measure actual sheet with calipers (e.g. 2.85mm for 3mm ply).',
 
@@ -138,6 +138,10 @@
       chkCalib: '30mm / 1" Scale Verification Square',
       chkSpecs: 'Blueprint Specs Annotation',
       chk3d: 'Show 3D Isometric Preview',
+      legendCut: 'Cut (#FF0000)',
+      legendEngrave: 'Engrave / Guide (#0055FF)',
+      isoTitle: '3D Assembly Preview',
+      isoParts: 'Parts',
 
       btnReset: 'Reset',
       btnSave: 'Save',
@@ -189,13 +193,13 @@
       sec1: '1. 퀵 프리셋 & 단위',
       lblUnit: '단위',
       lblDimRef: '치수 기준',
-      optOutside: '외경 (Outside)',
-      optInside: '내경 (Inside)',
+      optOutside: '외경',
+      optInside: '내경',
 
       sec2: '2. 박스 치수',
-      lblWidth: '가로 (X)',
-      lblDepth: '세로 (Y)',
-      lblHeight: '높이 (Z)',
+      lblWidth: '가로',
+      lblDepth: '세로',
+      lblHeight: '높이',
       lblThickness: '소재 두께 (실측값 권장)',
       thicknessHint: '캘리퍼스로 잰 실제 판재 두께를 입력하세요 (예: 3T 합판 → 2.85mm).',
 
@@ -226,6 +230,10 @@
       chkCalib: '30mm / 1인치 실측 검증 스퀘어',
       chkSpecs: '도면 치수 스펙 주석 표시',
       chk3d: '3D 아이소메트릭 미리보기 표시',
+      legendCut: '컷팅 (#FF0000)',
+      legendEngrave: '각인 / 가이드 (#0055FF)',
+      isoTitle: '3D 조립 미리보기',
+      isoParts: '파츠',
 
       btnReset: '초기화',
       btnSave: '저장',
@@ -281,9 +289,9 @@
       optInside: '内寸',
 
       sec2: '2. 箱の寸法',
-      lblWidth: '幅 (X)',
-      lblDepth: '奥行 (Y)',
-      lblHeight: '高さ (Z)',
+      lblWidth: '幅',
+      lblDepth: '奥行',
+      lblHeight: '高さ',
       lblThickness: '板厚（実測値推奨）',
       thicknessHint: 'ノギスで測った実際の板厚を入力してください（例: 2.85mm）。',
 
@@ -314,6 +322,10 @@
       chkCalib: '30mm / 1インチ実寸確認枠',
       chkSpecs: '図面スペック注記',
       chk3d: '3Dプレビューを表示',
+      legendCut: 'カット (#FF0000)',
+      legendEngrave: '彫刻 / ガイド (#0055FF)',
+      isoTitle: '3D 組立プレビュー',
+      isoParts: 'パーツ',
 
       btnReset: 'リセット',
       btnSave: '保存',
@@ -369,9 +381,9 @@
       optInside: '内径',
 
       sec2: '2. 盒体尺寸',
-      lblWidth: '宽 (X)',
-      lblDepth: '深 (Y)',
-      lblHeight: '高 (Z)',
+      lblWidth: '宽',
+      lblDepth: '深',
+      lblHeight: '高',
       lblThickness: '板材厚度（建议游标卡尺实测）',
       thicknessHint: '请输入实测板材厚度（如标称3mm胶合板常为2.85mm）。',
 
@@ -402,6 +414,10 @@
       chkCalib: '30mm / 1英寸实寸校准框',
       chkSpecs: '图纸参数标注',
       chk3d: '显示 3D 立体预览',
+      legendCut: '切割 (#FF0000)',
+      legendEngrave: '雕刻 / 引导 (#0055FF)',
+      isoTitle: '3D 立体预览',
+      isoParts: '部件',
 
       btnReset: '重置',
       btnSave: '保存',

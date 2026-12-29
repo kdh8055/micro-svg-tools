@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Micro Studio — 1호기 Laser Cut Box SVG Generator
-   App State, Control Wiring, Live Preview, 3D Isometric Card & JSON Save/Load
+   Micro Studio — 1호기 Laser Cut Box SVG Generator (v2.2)
+   App State, Control Wiring, Live Preview, Docked 3D Card & JSON Save/Load
    ========================================================================== */
 (function () {
   'use strict';
@@ -10,7 +10,7 @@
   const exporter = window.MB.exporter;
 
   const MM_PER_IN = CONSTANTS.MM_PER_IN;
-  const PX_PER_MM = 3.2; // Base screen preview scale (100% = crisp blueprint reading scale)
+  const PX_PER_MM = 2.6; // Balanced 100% reading scale (Fits comfortably on desktop & mobile)
 
   let state = loadState();
   let currentBp = null;
@@ -137,7 +137,6 @@
     setDimInput('numFingerW', state.fingerW, 1, 0.05, 3, 80);
     setDimInput('numSpacing', state.spacing, 1, 0.05, 2, 20);
 
-    // Kerf always displayed in mm for universal laser calibration clarity
     const elKerf = document.getElementById('numKerf');
     if (elKerf) elKerf.value = Number(state.kerf).toFixed(2);
   }
@@ -161,7 +160,9 @@
       btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.kerf) - state.kerf) < 0.004);
     });
     document.querySelectorAll('#lidGrid .lid-chip').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.val === state.lidStyle);
+      const isAct = btn.dataset.val === state.lidStyle;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
     });
   }
 
@@ -189,13 +190,13 @@
     if (window.MicroShell) window.MicroShell.syncSegments();
   }
 
-  /* ---------- Render Preview & 3D Isometric Card ---------- */
+  /* ---------- Render Preview & Docked 3D Isometric Strip ---------- */
   function applyZoomToSheet() {
     const sheet = document.querySelector('#canvasScroll .sheet-page');
     if (!sheet || !currentBp) return;
     const z = window.MicroShell ? window.MicroShell.state.zoom : 1;
-    const wPx = Math.round(currentBp.w * PX_PER_MM * z);
-    const hPx = Math.round(currentBp.h * PX_PER_MM * z);
+    const wPx = Math.max(120, Math.round(currentBp.w * PX_PER_MM * z));
+    const hPx = Math.max(90, Math.round(currentBp.h * PX_PER_MM * z));
     sheet.style.width = `${wPx}px`;
     sheet.style.height = `${hPx}px`;
   }
@@ -219,39 +220,59 @@
       bedBadge.textContent = l.bedFit;
     }
 
-    // Warnings (clamped thickness / dividers)
+    // Localized Amber/Orange Warning Bar (explicit hidden + class sync)
     const warnBar = document.getElementById('warnBar');
     const warnMsg = document.getElementById('warnMsg');
     if (warnBar && warnMsg) {
       if (s.clampedThin) {
         warnMsg.textContent = window.MicroShell.t('warnThin');
+        warnBar.hidden = false;
         warnBar.classList.add('show');
       } else if (s.clampedDiv) {
         warnMsg.textContent = window.MicroShell.t('warnDiv');
+        warnBar.hidden = false;
         warnBar.classList.add('show');
       } else {
+        warnMsg.textContent = '';
+        warnBar.hidden = true;
         warnBar.classList.remove('show');
       }
     }
   }
 
-  function update3dCard(bp) {
-    const card = document.getElementById('isoFloatCard');
-    const body = document.getElementById('isoFloatBody');
-    const badge = document.getElementById('isoDimBadge');
-    if (!card || !body) return;
+  function update3dDock(bp) {
+    const dock = document.getElementById('isoDock');
+    const thumb = document.getElementById('isoDockThumb');
+    const dimsEl = document.getElementById('isoDockDims');
+    const specsEl = document.getElementById('isoDockSpecs');
+    const pillLid = document.getElementById('isoPillLid');
+    const pillParts = document.getElementById('isoPillParts');
+    if (!dock || !thumb) return;
 
-    if (!state.show3d) {
-      card.classList.add('hidden');
-      return;
+    const visible = Boolean(state.show3d);
+    dock.hidden = !visible;
+    dock.classList.toggle('is-hidden', !visible);
+    if (!visible) return;
+
+    thumb.innerHTML = buildIsometricSvg(bp.spec);
+
+    const s = bp.spec;
+    const lidKeys = { closed: 'lidClosed', open: 'lidOpen', scoop: 'lidScoop', liftoff: 'lidLiftoff' };
+    if (dimsEl) {
+      dimsEl.textContent = s.unit === 'in'
+        ? `${(s.outerW / MM_PER_IN).toFixed(2)} × ${(s.outerD / MM_PER_IN).toFixed(2)} × ${(s.outerH / MM_PER_IN).toFixed(2)} in`
+        : `${s.outerW} × ${s.outerD} × ${s.outerH} mm`;
     }
-    card.classList.remove('hidden');
-    body.innerHTML = buildIsometricSvg(bp.spec);
-    if (badge) {
-      const s = bp.spec;
-      badge.textContent = s.unit === 'in'
-        ? `${(s.outerW / MM_PER_IN).toFixed(1)}×${(s.outerD / MM_PER_IN).toFixed(1)}×${(s.outerH / MM_PER_IN).toFixed(1)}"`
-        : `${s.outerW}×${s.outerD}×${s.outerH}mm`;
+    if (specsEl) {
+      const refLbl = window.MicroShell.t(s.dimRef === 'inside' ? 'optInside' : 'optOutside');
+      specsEl.textContent = `${refLbl} · T ${s.t}mm · K ${s.kerf.toFixed(2)}mm`;
+    }
+    if (pillLid) {
+      pillLid.textContent = window.MicroShell.t(lidKeys[s.lidStyle] || 'lidClosed');
+    }
+    if (pillParts) {
+      const partsWord = window.MicroShell.t('isoParts', 'Parts');
+      pillParts.textContent = `${bp.layout.partCount} ${partsWord}`;
     }
   }
 
@@ -280,7 +301,7 @@
     }
 
     updateToolbarMeta(currentBp);
-    update3dCard(currentBp);
+    update3dDock(currentBp);
     updateDownloadBanner(currentBp);
 
     if (window.MicroShell) {
@@ -302,7 +323,6 @@
   }
 
   function wireControls() {
-    // Segmented controls
     bindSeg('segUnit', val => {
       if (state.unit === val) return;
       state.unit = val;
@@ -334,7 +354,6 @@
       updateAll();
     });
 
-    // Lid grid
     const lidGrid = document.getElementById('lidGrid');
     if (lidGrid) {
       lidGrid.addEventListener('click', e => {
@@ -347,7 +366,6 @@
       });
     }
 
-    // Numeric inputs
     const bindDim = (id, key, minMm, maxMm) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -380,7 +398,6 @@
       });
     }
 
-    // Checkboxes
     const bindChk = (id, key) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -395,16 +412,6 @@
     bindChk('chkKerfTest', 'showKerfTest');
     bindChk('chk3d', 'show3d');
 
-    const btnIsoMin = document.getElementById('btnIsoMin');
-    const isoCard = document.getElementById('isoFloatCard');
-    if (btnIsoMin && isoCard) {
-      btnIsoMin.addEventListener('click', () => {
-        const min = isoCard.classList.toggle('minimized');
-        btnIsoMin.textContent = min ? '+' : '−';
-      });
-    }
-
-    // Toolbar: Reset / Save / Load / Download
     const btnReset = document.getElementById('btnReset');
     if (btnReset) {
       btnReset.addEventListener('click', async () => {
@@ -466,7 +473,6 @@
       });
     }
 
-    // 4-Format Download Buttons
     const setStatus = (id, msg) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -542,14 +548,20 @@
       i18n: I18N,
       showPcBannerOnMobile: false,
       getContentSize: () => {
-        if (!currentBp) return { width: 800, height: 560 };
+        if (!currentBp) return { width: 700, height: 500 };
         return { width: currentBp.w * PX_PER_MM, height: currentBp.h * PX_PER_MM };
       },
       onZoomChange: () => applyZoomToSheet(),
       onLangChange: () => {
-        if (currentBp) updateToolbarMeta(currentBp);
+        if (currentBp) {
+          updateToolbarMeta(currentBp);
+          update3dDock(currentBp);
+        }
       },
-      onPreviewOpen: () => applyZoomToSheet()
+      onPreviewOpen: () => {
+        if (window.MicroShell) window.MicroShell.recalcZoom(true);
+        applyZoomToSheet();
+      }
     });
 
     syncAllControlsFromState();

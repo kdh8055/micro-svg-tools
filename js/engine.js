@@ -742,18 +742,20 @@
     const guideRects = [];
     const texts = [];
 
-    // Spec Header Annotation (Blue Engrave/Guide layer)
+    // Spec Header Annotation (Blue Engrave/Guide layer, auto-scaled so it never clips narrow sheets)
     if (spec.showSpecs) {
       const lidNames = { closed: 'Closed 6-Panel', open: 'Open Top', scoop: 'Front Scoop', liftoff: 'Lift-Off Lid' };
       const dimLabel = spec.unit === 'in'
         ? `${(spec.outerW / 25.4).toFixed(2)}×${(spec.outerD / 25.4).toFixed(2)}×${(spec.outerH / 25.4).toFixed(2)} in`
         : `${spec.outerW}×${spec.outerD}×${spec.outerH} mm`;
       const divStr = (spec.divX || spec.divY) ? ` · Div ${spec.divX}×${spec.divY}` : '';
-      const txt = `MICRO STUDIO BOX · Outer ${dimLabel} · T=${spec.t}mm · Kerf=${spec.kerf.toFixed(2)}mm · ${lidNames[spec.lidStyle]}${divStr}`;
+      const txt = `MICRO STUDIO BOX · ${dimLabel} · T=${spec.t}mm · K=${spec.kerf.toFixed(2)} · ${lidNames[spec.lidStyle]}${divStr}`;
+      const availW = Math.max(80, layout.sheetW - 20);
+      const fitSize = r2(Math.max(2.3, Math.min(3.6, availW / (txt.length * 0.58))));
       texts.push({
         x: 10,
-        y: 14.5,
-        size: 3.8,
+        y: 14.2,
+        size: fitSize,
         weight: '700',
         align: 'start',
         color: '#0055ff',
@@ -884,7 +886,7 @@
   function serializeBlueprintSvg(bp, opts = {}) {
     const forPreview = Boolean(opts.forPreview);
     const xmlDecl = opts.xmlDecl ? '<?xml version="1.0" encoding="UTF-8"?>\n' : '';
-    const strokeW = forPreview ? Math.max(0.32, bp.spec.strokeMm) : bp.spec.strokeMm;
+    const strokeW = forPreview ? Math.max(0.36, bp.spec.strokeMm) : bp.spec.strokeMm;
     const fontFamily = opts.forEditable ? 'Inter, Arial, sans-serif' : "'Inter', -apple-system, sans-serif";
 
     let cutBody = '';
@@ -894,6 +896,12 @@
     });
 
     let engraveBody = '';
+    // On screen preview, show crisp dashed blue material-sheet boundary frame (non-cut guide)
+    if (forPreview) {
+      const bw = fmt(bp.w - 4);
+      const bh = fmt(bp.h - 4);
+      engraveBody += `    <rect x="2" y="2" width="${bw}" height="${bh}" fill="none" stroke="#2563eb" stroke-width="0.35" stroke-dasharray="3.5 2.5" opacity="0.45"/>\n`;
+    }
     bp.guideRects.forEach(r => {
       const dash = r.dash ? ` stroke-dasharray="${r.dash.join(' ')}"` : '';
       engraveBody += `    <rect x="${fmt(r.x)}" y="${fmt(r.y)}" width="${fmt(r.w)}" height="${fmt(r.h)}" fill="none" stroke="${r.stroke}" stroke-width="${r.width}"${dash}/>\n`;
@@ -908,7 +916,13 @@
       engraveBody += `    <text x="${fmt(tx.x)}" y="${fmt(tx.y)}" font-family="${fontFamily}" font-size="${fmt(tx.size)}"${weight}${anchor} fill="${tx.color}">${escapeXml(tx.text)}</text>\n`;
     });
 
-    let svg = `${xmlDecl}<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${fmt(bp.w)}mm" height="${fmt(bp.h)}mm" viewBox="0 0 ${fmt(bp.w)} ${fmt(bp.h)}">\n`;
+    // Preview SVG locks 100% to its container sheet (never overflows on Fit/100%/Zoom);
+    // Exported SVG carries exact physical mm dimensions for LightBurn/Glowforge/Illustrator.
+    const sizeAttrs = forPreview
+      ? `width="100%" height="100%" preserveAspectRatio="xMidYMid meet"`
+      : `width="${fmt(bp.w)}mm" height="${fmt(bp.h)}mm"`;
+
+    let svg = `${xmlDecl}<svg xmlns="http://www.w3.org/2000/svg" version="1.1" ${sizeAttrs} viewBox="0 0 ${fmt(bp.w)} ${fmt(bp.h)}">\n`;
     svg += `  <g id="Cut_Lines" fill="none" stroke="#ff0000" stroke-width="${fmt(strokeW)}" stroke-linecap="round" stroke-linejoin="round">\n${cutBody}  </g>\n`;
     if (engraveBody) {
       svg += `  <g id="Engrave_Guides">\n${engraveBody}  </g>\n`;
