@@ -50,6 +50,13 @@
   }
 
   /* ---------- Build Hybrid Preset Picker (PC Dropdown / Mobile Bottom Sheet) ---------- */
+  function fmtDimTriple(wMm, dMm, hMm) {
+    if (state.unit === 'in') {
+      return `${(wMm / MM_PER_IN).toFixed(1)}×${(dMm / MM_PER_IN).toFixed(1)}×${(hMm / MM_PER_IN).toFixed(1)}"`;
+    }
+    return `${Math.round(wMm)}×${Math.round(dMm)}×${Math.round(hMm)}mm`;
+  }
+
   function getPresetItems() {
     const items = PRESETS.map(p => {
       const lidName = window.MicroShell ? window.MicroShell.t(LID_KEYS[p.lidStyle]) : p.lidStyle;
@@ -58,14 +65,14 @@
         value: p.id,
         label: p.label,
         meta: `${lidName}${divTxt}`,
-        dim: `${p.sub}mm`
+        dim: fmtDimTriple(p.w, p.d, p.h)
       };
     });
     items.push({
       value: 'custom',
       label: window.MicroShell ? window.MicroShell.t('presetCustom') : 'Custom Dimensions',
       meta: '',
-      dim: `${Math.round(state.w)}×${Math.round(state.d)}×${Math.round(state.h)}mm`
+      dim: fmtDimTriple(state.w, state.d, state.h)
     });
     return items;
   }
@@ -299,7 +306,8 @@
     }
     if (specsEl) {
       const refLbl = window.MicroShell.t(s.dimRef === 'inside' ? 'optInside' : 'optOutside');
-      specsEl.textContent = `${refLbl} · T ${s.t}mm · K ${s.kerf.toFixed(2)}mm`;
+      const thkTxt = s.unit === 'in' ? `${(s.t / MM_PER_IN).toFixed(2)}"` : `${s.t}mm`;
+      specsEl.textContent = `${refLbl} · T ${thkTxt} · K ${s.kerf.toFixed(2)}mm`;
     }
     if (pillLid) {
       pillLid.textContent = window.MicroShell.t(LID_KEYS[s.lidStyle] || 'lidClosed');
@@ -310,12 +318,30 @@
     }
   }
 
+  function updateDownloadUnitTexts() {
+    const u = state.unit === 'in' ? 'in' : 'mm';
+    const badge = document.getElementById('badgeSvgEdit');
+    if (badge) badge.textContent = `${u} True Scale`;
+    const desc = document.getElementById('svgEditDescEl');
+    if (desc && window.MicroShell) {
+      desc.textContent = window.MicroShell.t('svgEditDesc').replace('{unit}', u);
+    }
+  }
+
   function updateDownloadBanner(bp) {
     const banner = document.getElementById('dlScopeBanner');
     if (!banner || !bp) return;
     const s = bp.spec;
     const l = bp.layout;
-    banner.textContent = `Outer ${s.outerW}×${s.outerD}×${s.outerH} mm · T=${s.t}mm · Kerf=${s.kerf.toFixed(2)}mm · Sheet ${Math.round(bp.w)}×${Math.round(bp.h)}mm (${l.partCount} parts)`;
+    if (s.unit === 'in') {
+      const dims = `${(s.outerW / MM_PER_IN).toFixed(2)}×${(s.outerD / MM_PER_IN).toFixed(2)}×${(s.outerH / MM_PER_IN).toFixed(2)} in`;
+      const thk = `${(s.t / MM_PER_IN).toFixed(2)}"`;
+      const sheet = `${(bp.w / MM_PER_IN).toFixed(1)}×${(bp.h / MM_PER_IN).toFixed(1)} in`;
+      banner.textContent = `Outer ${dims} · T=${thk} · Kerf=${s.kerf.toFixed(2)}mm · Sheet ${sheet} (${l.partCount} parts)`;
+    } else {
+      banner.textContent = `Outer ${s.outerW}×${s.outerD}×${s.outerH} mm · T=${s.t}mm · Kerf=${s.kerf.toFixed(2)}mm · Sheet ${Math.round(bp.w)}×${Math.round(bp.h)}mm (${l.partCount} parts)`;
+    }
+    updateDownloadUnitTexts();
   }
 
   function resetDownloadStatuses() {
@@ -379,6 +405,7 @@
       if (state.unit === val) return;
       state.unit = val;
       syncNumericInputs();
+      refreshPresetPicker();
       updateAll();
     });
     bindSeg('segDimRef', val => {
@@ -565,7 +592,8 @@
       btnSvgEdit.addEventListener('click', () => {
         try {
           exporter.exportEditableSvg(currentBp);
-          const note = window.MicroShell.t('dlNoteSvgEdit');
+          const u = state.unit === 'in' ? 'in' : 'mm';
+          const note = window.MicroShell.t('dlNoteSvgEdit').replace('{unit}', u);
           setStatus('svgEditStatus', `✓ ${note}`);
           window.MicroShell.toast(note);
         } catch (err) {
@@ -612,6 +640,7 @@
       onLangChange: () => {
         refreshPresetPicker();
         syncLidUI();
+        updateDownloadUnitTexts();
         if (currentBp) {
           updateToolbarMeta(currentBp);
           update3dDock(currentBp);

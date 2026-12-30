@@ -25,6 +25,13 @@
     const s = bp.spec;
     const lid = s.lidStyle;
     const div = (s.divX || s.divY) ? `_div${s.divX}x${s.divY}` : '';
+    if (s.unit === 'in') {
+      const w = (s.outerW / 25.4).toFixed(2);
+      const d = (s.outerD / 25.4).toFixed(2);
+      const h = (s.outerH / 25.4).toFixed(2);
+      const t = (s.t / 25.4).toFixed(2);
+      return `MicroStudio_LaserBox_${w}x${d}x${h}in_T${t}in_${lid}${div}`;
+    }
     return `MicroStudio_LaserBox_${Math.round(s.outerW)}x${Math.round(s.outerD)}x${Math.round(s.outerH)}mm_T${s.t}_${lid}${div}`;
   }
 
@@ -185,7 +192,10 @@
       }
     });
 
-    let svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${fmt(bp.w)}mm" height="${fmt(bp.h)}mm" viewBox="0 0 ${fmt(bp.w)} ${fmt(bp.h)}">\n`;
+    const isIn = bp.spec.unit === 'in';
+    const physW = isIn ? `${Number((bp.w / 25.4).toFixed(4))}in` : `${fmt(bp.w)}mm`;
+    const physH = isIn ? `${Number((bp.h / 25.4).toFixed(4))}in` : `${fmt(bp.h)}mm`;
+    let svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${physW}" height="${physH}" viewBox="0 0 ${fmt(bp.w)} ${fmt(bp.h)}">\n`;
     svg += `  <g id="Cut_Lines" fill="none" stroke="#ff0000" stroke-width="${fmt(bp.spec.strokeMm)}" stroke-linecap="round" stroke-linejoin="round">\n${cutBody}  </g>\n`;
     if (engraveBody) {
       svg += `  <g id="Engrave_Guides">\n${engraveBody}  </g>\n`;

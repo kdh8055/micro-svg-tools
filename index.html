@@ -470,7 +470,7 @@
             <h3 data-i18n="dlPdfTitle">1. Print-Ready PDF (1:1 Scale)</h3>
             <span class="mini-badge">Vector 1:1</span>
           </div>
-          <p data-i18n="dlPdfDesc">True-scale vector cut &amp; engrave lines. Print at "Actual Size (100%)" for paper mockups or import directly into Glowforge/Illustrator.</p>
+          <p data-i18n="dlPdfDesc">1:1 vector PDF. Print at "Actual Size (100%)" or open in Glowforge/AI.</p>
           <div class="option-actions">
             <button type="button" class="btn primary" id="btnDlPdf">
               <svg class="dl-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8"/><path d="M4.5 7.5 8 11l3.5-3.5"/><path d="M2.5 13.5h11"/></svg>
@@ -486,7 +486,7 @@
             <h3 data-i18n="dlJpgTitle">2. JPG Reference Image (300dpi)</h3>
             <span class="mini-badge">300 DPI</span>
           </div>
-          <p data-i18n="dlJpgDesc">High-resolution white-background blueprint image for quick sharing, client review, or workshop reference.</p>
+          <p data-i18n="dlJpgDesc">300dpi white-background image for sharing or quick reference.</p>
           <div class="option-actions">
             <button type="button" class="btn primary" id="btnDlJpg">
               <svg class="dl-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8"/><path d="M4.5 7.5 8 11l3.5-3.5"/><path d="M2.5 13.5h11"/></svg>
@@ -500,9 +500,9 @@
         <div class="option-card">
           <div class="option-title-row">
             <h3 data-i18n="svgEditTitle">3. Editable Text SVG (Laser Ready)</h3>
-            <span class="mini-badge">mm True Scale</span>
+            <span class="mini-badge" id="badgeSvgEdit">mm True Scale</span>
           </div>
-          <p data-i18n="svgEditDesc">True mm scale, transparent artboard, zero clip-masks. Red (#ff0000) = Cut · Blue (#0055ff) = Engrave/Guide.</p>
+          <p id="svgEditDescEl" data-i18n="svgEditDesc">True mm scale, transparent artboard. Red = Cut · Blue = Engrave.</p>
           <div class="option-actions">
             <button type="button" class="btn primary" id="btnSvgEditable">
               <svg class="dl-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8"/><path d="M4.5 7.5 8 11l3.5-3.5"/><path d="M2.5 13.5h11"/></svg>
@@ -519,7 +519,7 @@
             <h3 data-i18n="svgOutlineTitle">4. Outline Path SVG (Zero Missing Fonts)</h3>
             <span class="mini-badge">100% Vector</span>
           </div>
-          <p data-i18n="svgOutlineDesc">All labels &amp; annotations converted to pure vector paths — opens identically in LightBurn, xTool, Glowforge &amp; Illustrator.</p>
+          <p data-i18n="svgOutlineDesc">Text converted to vector paths — opens identically in any laser app.</p>
           <div class="option-actions">
             <button type="button" class="btn primary" id="btnSvgOutline">
               <svg class="dl-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8"/><path d="M4.5 7.5 8 11l3.5-3.5"/><path d="M2.5 13.5h11"/></svg>

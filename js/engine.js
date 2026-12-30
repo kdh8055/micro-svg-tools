@@ -748,8 +748,11 @@
       const dimLabel = spec.unit === 'in'
         ? `${(spec.outerW / 25.4).toFixed(2)}×${(spec.outerD / 25.4).toFixed(2)}×${(spec.outerH / 25.4).toFixed(2)} in`
         : `${spec.outerW}×${spec.outerD}×${spec.outerH} mm`;
+      const thkLabel = spec.unit === 'in'
+        ? `${(spec.t / 25.4).toFixed(2)}"`
+        : `${spec.t}mm`;
       const divStr = (spec.divX || spec.divY) ? ` · Div ${spec.divX}×${spec.divY}` : '';
-      const txt = `MICRO STUDIO BOX · ${dimLabel} · T=${spec.t}mm · K=${spec.kerf.toFixed(2)} · ${lidNames[spec.lidStyle]}${divStr}`;
+      const txt = `MICRO STUDIO BOX · ${dimLabel} · T=${thkLabel} · K=${spec.kerf.toFixed(2)}mm · ${lidNames[spec.lidStyle]}${divStr}`;
       const availW = Math.max(80, layout.sheetW - 20);
       const fitSize = r2(Math.max(2.3, Math.min(3.6, availW / (txt.length * 0.58))));
       texts.push({
@@ -809,9 +812,12 @@
           // Small dimension sub-label on larger panels (skip if center slot crowds the space)
           if (minSide >= 34 && panel.role !== 'test' && !hasCenterSlot) {
             const subSize = r2(Math.max(2.2, fontSize * 0.56));
+            const subDim = spec.unit === 'in'
+              ? `${(panel.w / 25.4).toFixed(2)}×${(panel.h / 25.4).toFixed(2)}"`
+              : `${panel.w}×${panel.h}mm`;
             texts.push({
               x: labelX, y: r2(labelY + fontSize * 0.85), size: subSize, weight: '400',
-              align: 'middle', color: '#0055ff', text: `${panel.w}×${panel.h}mm`
+              align: 'middle', color: '#0055ff', text: subDim
             });
           }
         }
@@ -917,10 +923,13 @@
     });
 
     // Preview SVG locks 100% to its container sheet (never overflows on Fit/100%/Zoom);
-    // Exported SVG carries exact physical mm dimensions for LightBurn/Glowforge/Illustrator.
+    // Exported SVG carries exact physical mm or in dimensions for LightBurn/Glowforge/Illustrator.
+    const isIn = bp.spec.unit === 'in';
+    const physW = isIn ? `${Number((bp.w / 25.4).toFixed(4))}in` : `${fmt(bp.w)}mm`;
+    const physH = isIn ? `${Number((bp.h / 25.4).toFixed(4))}in` : `${fmt(bp.h)}mm`;
     const sizeAttrs = forPreview
       ? `width="100%" height="100%" preserveAspectRatio="xMidYMid meet"`
-      : `width="${fmt(bp.w)}mm" height="${fmt(bp.h)}mm"`;
+      : `width="${physW}" height="${physH}"`;
 
     let svg = `${xmlDecl}<svg xmlns="http://www.w3.org/2000/svg" version="1.1" ${sizeAttrs} viewBox="0 0 ${fmt(bp.w)} ${fmt(bp.h)}">\n`;
     svg += `  <g id="Cut_Lines" fill="none" stroke="#ff0000" stroke-width="${fmt(strokeW)}" stroke-linecap="round" stroke-linejoin="round">\n${cutBody}  </g>\n`;
