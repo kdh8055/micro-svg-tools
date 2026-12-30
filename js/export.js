@@ -173,7 +173,7 @@
       engraveBody += `    <line x1="${fmt(l.x1)}" y1="${fmt(l.y1)}" x2="${fmt(l.x2)}" y2="${fmt(l.y2)}" stroke="${l.stroke}" stroke-width="${l.width}"${dash}/>\n`;
     });
 
-    bp.texts.forEach(tx => {
+    const renderTextOutline = (tx, indent) => {
       const font = (tx.weight === '700' ? fontBold : fontReg) || fontReg || fontBold;
       if (font) {
         const adv = font.getAdvanceWidth(tx.text, tx.size);
@@ -181,16 +181,27 @@
         if (tx.align === 'middle') drawX = tx.x - adv / 2;
         else if (tx.align === 'end') drawX = tx.x - adv;
         const pathData = font.getPath(tx.text, drawX, tx.y, tx.size).toPathData(2);
-        if (pathData) {
-          engraveBody += `    <path d="${pathData}" fill="${tx.color}" stroke="none"/>\n`;
-        }
-      } else {
-        const fbD = buildFallbackStrokeTextPath(tx);
-        if (fbD) {
-          engraveBody += `    <path d="${fbD}" fill="none" stroke="${tx.color}" stroke-width="${(tx.size * 0.1).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>\n`;
-        }
+        return pathData ? `${indent}<path d="${pathData}" fill="${tx.color}" stroke="none"/>\n` : '';
       }
-    });
+      const fbD = buildFallbackStrokeTextPath(tx);
+      return fbD ? `${indent}<path d="${fbD}" fill="none" stroke="${tx.color}" stroke-width="${(tx.size * 0.1).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>\n` : '';
+    };
+
+    let iTx = 0;
+    while (iTx < bp.texts.length) {
+      const tx = bp.texts[iTx];
+      if (tx.group) {
+        const grp = tx.group;
+        let grpBody = '';
+        while (iTx < bp.texts.length && bp.texts[iTx].group === grp) {
+          grpBody += renderTextOutline(bp.texts[iTx++], '      ');
+        }
+        if (grpBody) engraveBody += `    <g id="Label_${grp}">\n${grpBody}    </g>\n`;
+      } else {
+        engraveBody += renderTextOutline(tx, '    ');
+        iTx++;
+      }
+    }
 
     const isIn = bp.spec.unit === 'in';
     const physW = isIn ? `${Number((bp.w / 25.4).toFixed(4))}in` : `${fmt(bp.w)}mm`;

@@ -434,7 +434,8 @@
 
     const collarPaths = [rectPath(0, 0, collarW, collarD)];
     let collarCutLen = 2 * (collarW + collarD);
-    if (collarW - 2 * rimW >= 6 && collarD - 2 * rimW >= 6) {
+    const hasCutout = collarW - 2 * rimW >= 6 && collarD - 2 * rimW >= 6;
+    if (hasCutout) {
       collarPaths.push(rectPath(rimW, rimW, r2(collarW - 2 * rimW), r2(collarD - 2 * rimW)));
       collarCutLen += 2 * ((collarW - 2 * rimW) + (collarD - 2 * rimW));
     }
@@ -444,6 +445,7 @@
       role: 'lid',
       w: collarW,
       h: collarD,
+      rimW: hasCutout ? rimW : 0,
       paths: collarPaths,
       ptsList: [[[0, 0], [collarW, 0], [collarW, collarD], [0, collarD]]],
       cutLen: collarCutLen,
@@ -511,6 +513,8 @@
     return {
       name,
       role: 'divider',
+      divAxis: axis,
+      hasCrossSlots: crossCount > 0,
       w: totalW,
       h: H,
       paths: [ptsToPath(pts)],
@@ -786,38 +790,120 @@
           }
         });
 
-        const minSide = Math.min(panel.w, panel.h);
-        const fontSize = r2(Math.max(2.6, Math.min(6.5, minSide * 0.13)));
         const labelX = r2(x + panel.w / 2);
-        // Shift label upward on walls that have a centered odd divider through-slot
-        const hasCenterSlot =
-          (panel.role === 'frontback' && spec.divX % 2 === 1) ||
-          (panel.role === 'leftright' && spec.divY % 2 === 1);
-        const labelY = hasCenterSlot
-          ? r2(y + Math.max(fontSize + 4, spec.divTopZ + spec.wallTabTopFromDivTop - fontSize * 0.85))
-          : r2(y + panel.h / 2 + fontSize * 0.34);
+        const groupId = panel.name.replace(/[^A-Za-z0-9_-]+/g, '_');
 
-        // Avoid placing label inside the hollow center of LID COLLAR
-        if (panel.name === 'LID COLLAR') {
-          const tiny = r2(Math.max(2.2, Math.min(3.4, minSide * 0.08)));
+        // 1. Hollow LID COLLAR: optically center compact label inside top rim strip [0 .. rimW]
+        if (panel.name === 'LID COLLAR' && panel.rimW > 0) {
+          const rimSafeW = Math.max(12, panel.w - 4);
+          let rimFont = r2(Math.max(1.7, Math.min(3.0, panel.rimW * 0.36)));
+          const estW = panel.name.length * rimFont * 0.64;
+          if (estW > rimSafeW * 0.85) rimFont = r2(Math.max(1.5, rimFont * (rimSafeW * 0.85) / estW));
+          const rimBaselineY = r2(y + panel.rimW / 2 + rimFont * 0.35);
           texts.push({
-            x: labelX, y: r2(y + 3.4), size: tiny, weight: '700',
-            align: 'middle', color: '#0055ff', text: panel.name
+            x: labelX, y: rimBaselineY, size: rimFont, weight: '700',
+            align: 'middle', color: '#0055ff', text: panel.name, group: groupId
           });
         } else {
-          texts.push({
-            x: labelX, y: labelY, size: fontSize, weight: '700',
-            align: 'middle', color: '#0055ff', text: panel.name
-          });
-          // Small dimension sub-label on larger panels (skip if center slot crowds the space)
-          if (minSide >= 34 && panel.role !== 'test' && !hasCenterSlot) {
-            const subSize = r2(Math.max(2.2, fontSize * 0.56));
-            const subDim = spec.unit === 'in'
-              ? `${(panel.w / 25.4).toFixed(2)}×${(panel.h / 25.4).toFixed(2)}"`
-              : `${panel.w}×${panel.h}mm`;
+          // 2. Compute guaranteed slot-free safe vertical band [safeTop, safeBot] (local panel coords)
+          const tEdge = (panel.role === 'lid' || panel.role === 'test') ? 1.2 : (spec.t + 1.4);
+          let safeTop = tEdge;
+          let safeBot = panel.h - tEdge;
+
+          const hasWallSlots =
+            (panel.role === 'frontback' && spec.divX > 0) ||
+            (panel.role === 'leftright' && spec.divY > 0);
+          const hasScoopTop = panel.name === 'FRONT' && spec.lidStyle === 'scoop';
+          const topClear = hasScoopTop
+            ? (spec.scoopD + 1.6)
+            : (panel.role === 'frontback' || panel.role === 'leftright'
+                ? (spec.lidStyle === 'closed' ? spec.t + 1.4 : 1.6)
+                : tEdge);
+
+          if (hasWallSlots) {
+            // Avoid wall divider slots regardless of even or odd divider count!
+            const slotTop = spec.divTopZ + spec.wallTabTopFromDivTop + spec.kerf / 2;
+            const slotBot = slotTop + Math.max(0.2, spec.wallTabH - spec.kerf);
+            const bandAboveTop = topClear;
+            const bandAboveBot = slotTop - 1.5;
+            const bandBelowTop = slotBot + 1.5;
+            const bandBelowBot = panel.h - spec.t - 1.4;
+            if ((bandAboveBot - bandAboveTop) >= (bandBelowBot - bandBelowTop)) {
+              safeTop = bandAboveTop;
+              safeBot = bandAboveBot;
+            } else {
+              safeTop = bandBelowTop;
+              safeBot = bandBelowBot;
+            }
+          } else if (panel.role === 'divider' && panel.hasCrossSlots) {
+            // DIV-X has slots in top half -> place in solid bottom half; DIV-Y -> solid top half
+            const halfH = panel.h / 2;
+            if (panel.divAxis === 'X') {
+              safeTop = halfH + 1.8;
+              safeBot = panel.h - 1.6;
+            } else {
+              safeTop = 1.6;
+              safeBot = halfH - 1.8;
+            }
+          } else if (hasScoopTop) {
+            safeTop = topClear;
+            safeBot = panel.h - spec.t - 1.4;
+          }
+
+          if (safeBot - safeTop < 4) {
+            safeTop = 1.5;
+            safeBot = panel.h - 1.5;
+          }
+
+          const safeH = safeBot - safeTop;
+          const safeW = Math.max(12, panel.w - (panel.role === 'lid' || panel.role === 'test' ? 4 : (2 * spec.t + 4)));
+          const centerY = y + (safeTop + safeBot) / 2;
+
+          // 3. Compact unified 2-line label group (Title + Dimensions) auto-fitted together
+          const showSub = panel.role !== 'test' && safeH >= 7.5 && safeW >= 18;
+          const subDim = showSub
+            ? (spec.unit === 'in'
+                ? `${(panel.w / 25.4).toFixed(2)}×${(panel.h / 25.4).toFixed(2)}"`
+                : `${panel.w}×${panel.h}mm`)
+            : '';
+
+          let titleSize = r2(Math.max(1.9, Math.min(4.8, Math.min(safeW, safeH) * 0.145)));
+          let subSize = showSub ? r2(Math.max(1.5, titleSize * 0.60)) : 0;
+          let lineGap = showSub ? r2(titleSize * 0.42) : 0;
+
+          const estTitleW = panel.name.length * titleSize * 0.65;
+          const estSubW = showSub ? (subDim.length * subSize * 0.56) : 0;
+          const maxTextW = Math.max(estTitleW, estSubW);
+          const groupH = showSub
+            ? (titleSize * 0.72 + lineGap + subSize * 0.72)
+            : (titleSize * 0.72);
+
+          const fitScale = Math.min(
+            1,
+            (safeW * 0.84) / Math.max(1, maxTextW),
+            (safeH * 0.74) / Math.max(1, groupH)
+          );
+
+          titleSize = r2(Math.max(1.5, titleSize * fitScale));
+          if (showSub) {
+            subSize = r2(Math.max(1.25, subSize * fitScale));
+            lineGap = r2(Math.max(0.8, lineGap * fitScale));
+            const finalH = titleSize * 0.72 + lineGap + subSize * 0.72;
+            const titleY = r2(centerY - finalH / 2 + titleSize * 0.72);
+            const subY = r2(titleY + lineGap + subSize * 0.72);
             texts.push({
-              x: labelX, y: r2(labelY + fontSize * 0.85), size: subSize, weight: '400',
-              align: 'middle', color: '#0055ff', text: subDim
+              x: labelX, y: titleY, size: titleSize, weight: '700',
+              align: 'middle', color: '#0055ff', text: panel.name, group: groupId
+            });
+            texts.push({
+              x: labelX, y: subY, size: subSize, weight: '400',
+              align: 'middle', color: '#0055ff', text: subDim, group: groupId
+            });
+          } else {
+            const titleY = r2(centerY + titleSize * 0.35);
+            texts.push({
+              x: labelX, y: titleY, size: titleSize, weight: '700',
+              align: 'middle', color: '#0055ff', text: panel.name, group: groupId
             });
           }
         }
@@ -892,7 +978,9 @@
   function serializeBlueprintSvg(bp, opts = {}) {
     const forPreview = Boolean(opts.forPreview);
     const xmlDecl = opts.xmlDecl ? '<?xml version="1.0" encoding="UTF-8"?>\n' : '';
-    const strokeW = forPreview ? Math.max(0.36, bp.spec.strokeMm) : bp.spec.strokeMm;
+    const previewStroke = bp.spec.strokeMm <= 0.03 ? 0.22
+      : (bp.spec.strokeMm <= 0.15 ? 0.38 : 0.62);
+    const strokeW = forPreview ? previewStroke : bp.spec.strokeMm;
     const fontFamily = opts.forEditable ? 'Inter, sans-serif' : "'Inter', sans-serif";
 
     let cutBody = '';
@@ -916,11 +1004,27 @@
       const dash = l.dash ? ` stroke-dasharray="${l.dash.join(' ')}"` : '';
       engraveBody += `    <line x1="${fmt(l.x1)}" y1="${fmt(l.y1)}" x2="${fmt(l.x2)}" y2="${fmt(l.y2)}" stroke="${l.stroke}" stroke-width="${l.width}"${dash}/>\n`;
     });
-    bp.texts.forEach(tx => {
-      const anchor = tx.align && tx.align !== 'start' ? ` text-anchor="${tx.align}"` : '';
-      const weight = tx.weight && tx.weight !== '400' ? ` font-weight="${tx.weight}"` : '';
-      engraveBody += `    <text x="${fmt(tx.x)}" y="${fmt(tx.y)}" font-family="${fontFamily}" font-size="${fmt(tx.size)}"${weight}${anchor} fill="${tx.color}">${escapeXml(tx.text)}</text>\n`;
-    });
+    // Group paired panel title + dimension labels cleanly into semantic <g> blocks for CAD/Illustrator
+    let iTx = 0;
+    while (iTx < bp.texts.length) {
+      const tx = bp.texts[iTx];
+      if (tx.group) {
+        const grp = tx.group;
+        let grpBody = '';
+        while (iTx < bp.texts.length && bp.texts[iTx].group === grp) {
+          const item = bp.texts[iTx++];
+          const anchor = item.align && item.align !== 'start' ? ` text-anchor="${item.align}"` : '';
+          const weight = item.weight && item.weight !== '400' ? ` font-weight="${item.weight}"` : '';
+          grpBody += `      <text x="${fmt(item.x)}" y="${fmt(item.y)}" font-family="${fontFamily}" font-size="${fmt(item.size)}"${weight}${anchor} fill="${item.color}">${escapeXml(item.text)}</text>\n`;
+        }
+        engraveBody += `    <g id="Label_${escapeXml(grp)}">\n${grpBody}    </g>\n`;
+      } else {
+        const anchor = tx.align && tx.align !== 'start' ? ` text-anchor="${tx.align}"` : '';
+        const weight = tx.weight && tx.weight !== '400' ? ` font-weight="${tx.weight}"` : '';
+        engraveBody += `    <text x="${fmt(tx.x)}" y="${fmt(tx.y)}" font-family="${fontFamily}" font-size="${fmt(tx.size)}"${weight}${anchor} fill="${tx.color}">${escapeXml(tx.text)}</text>\n`;
+        iTx++;
+      }
+    }
 
     // Preview SVG locks 100% to its container sheet (never overflows on Fit/100%/Zoom);
     // Exported SVG carries exact physical mm or in dimensions for LightBurn/Glowforge/Illustrator.
