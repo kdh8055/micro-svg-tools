@@ -319,9 +319,9 @@
   }
 
   function updateDownloadUnitTexts() {
-    const u = state.unit === 'in' ? 'in' : 'mm';
+    const u = state.unit === 'in' ? 'inch' : 'mm';
     const badge = document.getElementById('badgeSvgEdit');
-    if (badge) badge.textContent = `${u} True Scale`;
+    if (badge) badge.textContent = `${u} Vector`;
     const desc = document.getElementById('svgEditDescEl');
     if (desc && window.MicroShell) {
       desc.textContent = window.MicroShell.t('svgEditDesc').replace('{unit}', u);
@@ -592,7 +592,7 @@
       btnSvgEdit.addEventListener('click', () => {
         try {
           exporter.exportEditableSvg(currentBp);
-          const u = state.unit === 'in' ? 'in' : 'mm';
+          const u = state.unit === 'in' ? 'inch' : 'mm';
           const note = window.MicroShell.t('dlNoteSvgEdit').replace('{unit}', u);
           setStatus('svgEditStatus', `✓ ${note}`);
           window.MicroShell.toast(note);
