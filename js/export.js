@@ -279,12 +279,12 @@
       ctx.restore();
     });
 
-    // Texts
+    // Texts (100% SIL OFL Google Font Inter)
     ctx.textBaseline = 'alphabetic';
     bp.texts.forEach(tx => {
       ctx.save();
       ctx.fillStyle = tx.color;
-      ctx.font = `${tx.weight || '400'} ${tx.size}px 'Inter', Arial, sans-serif`;
+      ctx.font = `${tx.weight || '400'} ${tx.size}px 'Inter', sans-serif`;
       ctx.textAlign = tx.align === 'middle' ? 'center' : (tx.align === 'end' ? 'right' : 'left');
       ctx.fillText(tx.text, tx.x, tx.y);
       ctx.restore();
@@ -385,13 +385,53 @@
     });
     doc.setLineDashPattern([], 0);
 
-    doc.setTextColor(0, 85, 255);
+    // Vector-outlined Inter text paths (100% SIL OFL, zero Helvetica/OS fonts!)
+    const [fontReg, fontBold] = await Promise.all([
+      loadOpentype('400'),
+      loadOpentype('700')
+    ]);
+    doc.setFillColor(0, 85, 255);
+    doc.setDrawColor(0, 85, 255);
     bp.texts.forEach(tx => {
-      // jsPDF font size is in pt (1 mm = 2.83465 pt)
-      doc.setFont('helvetica', tx.weight === '700' ? 'bold' : 'normal');
-      doc.setFontSize(tx.size * 2.83465);
-      const align = tx.align === 'middle' ? 'center' : (tx.align === 'end' ? 'right' : 'left');
-      doc.text(tx.text, tx.x, tx.y, { align });
+      const font = (tx.weight === '700' ? fontBold : fontReg) || fontReg || fontBold;
+      if (font && typeof doc.path === 'function') {
+        const adv = font.getAdvanceWidth(tx.text, tx.size);
+        let drawX = tx.x;
+        if (tx.align === 'middle') drawX = tx.x - adv / 2;
+        else if (tx.align === 'end') drawX = tx.x - adv;
+        const otPath = font.getPath(tx.text, drawX, tx.y, tx.size);
+        const ops = [];
+        let cx = 0, cy = 0;
+        for (const cmd of otPath.commands) {
+          if (cmd.type === 'M') {
+            cx = cmd.x; cy = cmd.y;
+            ops.push({ op: 'm', c: [cx, cy] });
+          } else if (cmd.type === 'L') {
+            cx = cmd.x; cy = cmd.y;
+            ops.push({ op: 'l', c: [cx, cy] });
+          } else if (cmd.type === 'Q') {
+            const c1x = cx + (2 / 3) * (cmd.x1 - cx), c1y = cy + (2 / 3) * (cmd.y1 - cy);
+            const c2x = cmd.x + (2 / 3) * (cmd.x1 - cmd.x), c2y = cmd.y + (2 / 3) * (cmd.y1 - cmd.y);
+            ops.push({ op: 'c', c: [c1x, c1y, c2x, c2y, cmd.x, cmd.y] });
+            cx = cmd.x; cy = cmd.y;
+          } else if (cmd.type === 'C') {
+            ops.push({ op: 'c', c: [cmd.x1, cmd.y1, cmd.x2, cmd.y2, cmd.x, cmd.y] });
+            cx = cmd.x; cy = cmd.y;
+          } else if (cmd.type === 'Z') {
+            ops.push({ op: 'h', c: [] });
+          }
+        }
+        if (ops.length) {
+          doc.path(ops);
+          doc.fill();
+        }
+      } else {
+        const fbD = buildFallbackStrokeTextPath(tx);
+        if (fbD) {
+          doc.setLineWidth(Math.max(0.12, tx.size * 0.1));
+          drawSvgPathToPdf(doc, fbD);
+        }
+      }
     });
 
     doc.save(`${fileBase(bp)}.pdf`);

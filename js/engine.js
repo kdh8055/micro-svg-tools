@@ -893,7 +893,7 @@
     const forPreview = Boolean(opts.forPreview);
     const xmlDecl = opts.xmlDecl ? '<?xml version="1.0" encoding="UTF-8"?>\n' : '';
     const strokeW = forPreview ? Math.max(0.36, bp.spec.strokeMm) : bp.spec.strokeMm;
-    const fontFamily = opts.forEditable ? 'Inter, Arial, sans-serif' : "'Inter', -apple-system, sans-serif";
+    const fontFamily = opts.forEditable ? 'Inter, sans-serif' : "'Inter', sans-serif";
 
     let cutBody = '';
     bp.cutPaths.forEach(p => {
